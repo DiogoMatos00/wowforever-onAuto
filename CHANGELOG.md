@@ -25,3 +25,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Auto-run indicator: the run icon shows while auto-run is on. The state is inferred from the auto-run and movement keys (forward or backward cancels it, strafing and jumping keep it), and turning "Show auto-run indicator" off stops it. (#6)
 - The auto-run icon clears when the character stops moving, on loading screens, on death and on loss of control. After login or `/reload` it stays hidden until the next auto-run key press. Running into an obstacle may leave it on. (#6)
 - With follow and auto-run both on, the follow icon shows a small run badge. (#6)
+- Walk mode indicator: the walk icon shows in the second slot while walk mode is on. It is inferred by comparing current speed with full run, swim or flight speed (walking at 45% or less, running at 85% or more, in between keeps the last state). (#7)
+- Walk checks run once when you start moving and then twice a second while moving, out of combat only; nothing runs while standing still or in combat. The Run/Walk key flips a known state at once, and hidden speed values keep the last state. (#7)
+- Turning "Show walk mode indicator" off stops the walk check. After login or `/reload` the icon stays hidden until the first check. Strong slows (55% or more) can read as walking. (#7)
