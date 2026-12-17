@@ -36,5 +36,6 @@ files["spec/"] = {
         "InCombatLockdown", "UIParent", "GameTooltip", "Settings",
         "CreateSettingsButtonInitializer", "MinimalSliderWithSteppersMixin",
         "GetUnitSpeed", "IsSwimming", "IsFlying", "IsPlayerMoving", "canaccessvalue", "ToggleRun",
+        "EventRegistry",
     },
 }

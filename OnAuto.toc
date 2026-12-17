@@ -13,3 +13,4 @@ Options.lua
 Follow.lua
 AutoRun.lua
 Walk.lua
+EditMode.lua

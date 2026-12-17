@@ -108,6 +108,7 @@ local pendingLayout, pendingPosition, pendingLock = false, false, false
 local watching = false -- true while the combat events are registered
 local dragging = false
 local showTooltip -- defined below; refresh() re-draws an open tooltip
+local editMode = false -- true while Edit Mode is open: acts as unlocked
 
 -- Fixed entries for the faint icons shown while unlocked.
 local PLACEHOLDERS = {
@@ -287,7 +288,7 @@ end
 
 local function applyLock()
     pendingLock = false
-    appliedLocked = ns.db.locked
+    appliedLocked = ns.db.locked and not editMode
     if appliedLocked then
         stopDrag() -- locking mid-drag ends the drag and keeps the spot
     end
@@ -464,6 +465,28 @@ function Display:SetLocked(locked)
         pendingLock = true
         updateEvents()
     else
+        applyLock()
+    end
+end
+
+-- Edit Mode (#8): unlocks the anchor temporarily without changing ns.db.locked.
+-- On exit a drag in progress stops and the position is saved. Queued in combat.
+function Display:SetEditMode(active)
+    active = active and true or false
+    if editMode == active then
+        return
+    end
+    editMode = active
+    if not anchor then
+        return -- setup reads the flag
+    end
+    if InCombatLockdown() then
+        pendingLock = true
+        updateEvents()
+    else
+        if not active then
+            stopDrag()
+        end
         applyLock()
     end
 end
