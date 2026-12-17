@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: OnAuto Probe
+## Notes: Throwaway probe that prints movement events and speed readings. Not part of the OnAuto release.
+## Version: 0.1.0
+## Author: DiogoMatos00
+
+OnAutoProbe.lua
