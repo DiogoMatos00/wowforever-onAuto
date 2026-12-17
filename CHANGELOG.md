@@ -22,3 +22,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Right-clicking an unlocked icon opens the options panel. (#4)
 - Follow indicator: the follow icon and the leader's name show while you follow a player, and turning "Show follow indicator" off stops it at once. (#5)
 - The follow icon clears when follow ends, on loading screens, on death and on loss of control. A hidden leader name is ignored. After login or `/reload` it shows nothing until the next follow starts. (#5)
+- Auto-run indicator: the run icon shows while auto-run is on. The state is inferred from the auto-run and movement keys (forward or backward cancels it, strafing and jumping keep it), and turning "Show auto-run indicator" off stops it. (#6)
+- The auto-run icon clears when the character stops moving, on loading screens, on death and on loss of control. After login or `/reload` it stays hidden until the next auto-run key press. Running into an obstacle may leave it on. (#6)
+- With follow and auto-run both on, the follow icon shows a small run badge. (#6)

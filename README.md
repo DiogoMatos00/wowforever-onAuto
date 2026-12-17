@@ -6,15 +6,24 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-The icon display, the options panel, the `/onauto` commands and follow detection are built. Detecting auto-run and walk is not, so those icons do not appear yet. They are planned for later releases:
+The icon display, the options panel, the `/onauto` commands and follow and auto-run detection are built. Detecting walk mode is not, so the walk icon does not appear yet. It is planned for a later release:
 
 - Detecting follow, with the leader's name (built)
-- Detecting auto-run (planned)
+- Detecting auto-run (built)
 - Detecting walk mode (planned)
 
 **Follow.** The follow icon, with the leader's name under it, shows while you follow another player. It clears when follow ends, on a loading screen or zoning, on death and when you lose control of your character. After login or `/reload`, nothing shows until the next time you start following, even if you were already following. Turning off "Show follow indicator" stops it at once. If the game hides the leader's name, that follow start is ignored and no icon shows.
 
 The follow events have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
+
+**Auto-run.** The run icon shows while auto-run is on. The game gives addons no way to ask whether auto-run is on, so OnAuto infers it from your key presses: the auto-run key turns it on or off, and pressing forward or backward cancels it. Strafing and jumping keep it on. It clears when your character stops moving, on a loading screen or zoning, on death and when you lose control. Turning off "Show auto-run indicator" stops it. If you follow and auto-run at once, the follow icon gets a small run badge.
+
+### Known limits of the auto-run icon
+
+- Because it is inferred, it can be wrong. Running into a wall or other obstacle may leave the icon on until something clears it.
+- After login or `/reload`, the icon stays hidden until the next auto-run key press, even if you were already auto-running.
+- Auto-run started some other way than the standard key bindings may not be noticed.
+- The key bindings and events this relies on have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
 
 ## The icons
 
@@ -56,7 +65,7 @@ Open the game's options (Esc, Options, AddOns) and pick **OnAuto**, or type `/on
 | Opacity | Icon opacity, from 0.2 to 1.0 |
 | Reset position | Move the icons back to the default place below the minimap |
 
-Changes apply at once and are saved. The auto-run and walk options have no visible effect until their detection is built.
+Changes apply at once and are saved. The walk option has no visible effect until its detection is built.
 
 ## Usage
 
@@ -85,7 +94,7 @@ Settings are saved account-wide in `OnAuto_DB`. On each load, missing values are
 | `position` | not set | Saved icon position. Not set means the default position (below the minimap) |
 | `schemaVersion` | `1` | Version of the saved data layout |
 
-All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow` and `showLeaderName` work now; `showAutorun` and `showWalk` only matter once those states are detected.
+All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow`, `showLeaderName` and `showAutorun` work now; `showWalk` only matters once walk mode is detected.
 
 ## Performance
 
