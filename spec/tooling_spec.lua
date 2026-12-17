@@ -4,6 +4,45 @@ local function fails(fn)
     return not pcall(wow.assertNoAllocations, fn, 100)
 end
 
+-- Heap growth while making garbage, with the collector tuned to work hard so
+-- the result does not depend on the live heap size or earlier GC debt.
+local function garbageGrowth()
+    local pause = collectgarbage("setpause", 100)
+    local stepmul = collectgarbage("setstepmul", 400)
+    -- No full collect here: in Lua 5.1 it would switch a stopped collector back on.
+    local before = collectgarbage("count")
+    local peak = before
+    for i = 1, 200000 do
+        local _ = { 1, 2, 3 }
+        if i % 1000 == 0 then
+            local now = collectgarbage("count")
+            if now > peak then peak = now end
+        end
+    end
+    collectgarbage("setpause", pause)
+    collectgarbage("setstepmul", stepmul)
+    return peak - before
+end
+
+-- Growth with the collector stopped on purpose: the reference for "not collecting".
+local function stoppedGrowth()
+    collectgarbage("collect")
+    collectgarbage("stop")
+    local before = collectgarbage("count")
+    for _ = 1, 200000 do local _ = { 1, 2, 3 } end
+    local grown = collectgarbage("count") - before
+    collectgarbage("restart")
+    return grown
+end
+
+local function assertCollectorRuns()
+    local stopped = stoppedGrowth()
+    local running = garbageGrowth()
+    -- A stopped collector keeps all the garbage; a running one frees most of it.
+    assert.is_true(running < stopped / 2,
+        string.format("running grew %.0f KB, stopped grew %.0f KB", running, stopped))
+end
+
 describe("assertNoAllocations, subtle cases", function()
     it("fails for a new string built by concatenation", function()
         local i = 0
@@ -38,17 +77,12 @@ describe("assertNoAllocations, subtle cases", function()
         local ok, got = pcall(wow.assertNoAllocations, function() error(err) end, 5)
         assert.is_false(ok)
         assert.equals(err, got)
-        local before = collectgarbage("count")
-        for _ = 1, 200000 do local _ = { 1, 2, 3 } end
-        assert.is_true(collectgarbage("count") - before < 4000)
+        assertCollectorRuns()
     end)
 
     it("restarts the collector after a failure", function()
         fails(function() return {} end)
-        local before = collectgarbage("count")
-        for _ = 1, 200000 do local _ = { 1, 2, 3 } end
-        -- about 15 MB if the collector were still stopped
-        assert.is_true(collectgarbage("count") - before < 4000)
+        assertCollectorRuns()
     end)
 end)
 

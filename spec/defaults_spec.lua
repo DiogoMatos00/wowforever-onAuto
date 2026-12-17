@@ -1,7 +1,8 @@
+local wow = require("spec.support.wow")
+
 local function loadAddon(ns)
     for _, file in ipairs({ "Locale.lua", "Defaults.lua" }) do
-        local chunk = assert(loadfile(file))
-        chunk("OnAuto", ns)
+        wow.loadAddonFile(file, ns)
     end
     return ns
 end
