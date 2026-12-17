@@ -38,7 +38,8 @@ end
 function Follow:OnEvent(event, name)
     if event == BEGIN_EVENT then
         -- A secret name cannot be compared or checked safely, so it is ignored.
-        if type(name) == "string" and name ~= "" and not (issecretvalue and issecretvalue(name)) then
+        -- Check for a secret value before any comparison on it.
+        if type(name) == "string" and not (issecretvalue and issecretvalue(name)) and name ~= "" then
             ns.SetState("follow", name)
         end
     else
