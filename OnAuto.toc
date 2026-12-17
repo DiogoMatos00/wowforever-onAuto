@@ -9,3 +9,4 @@ Locale.lua
 Defaults.lua
 Core.lua
 Display.lua
+Options.lua

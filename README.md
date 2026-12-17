@@ -6,12 +6,11 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-The icon display is built. Detecting auto-run, follow and walk, the options panel and the slash subcommands are not, so the icons do not appear during normal play yet. They are planned for later releases:
+The icon display, the options panel and the `/onauto` commands are built. Detecting auto-run, follow and walk is not, so the icons do not appear during normal play yet. Detection is planned for later releases:
 
 - Detecting auto-run (planned)
 - Detecting follow, with the leader's name (planned)
 - Detecting walk mode (planned)
-- Options panel and slash commands to lock, unlock and reset the icons (planned)
 
 ## The icons
 
@@ -26,9 +25,9 @@ Hover an icon for a tooltip ("Auto-run is on", "Following <name>" or "Walk mode 
 
 **Position.** By default the icons sit just below the minimap, at the top right of the screen. Scale and opacity come from the `scale` and `alpha` settings.
 
-**Moving them.** While locked (the default), the icons ignore clicks, so clicks go through to the game world, but the tooltip still shows. When unlocked, faint placeholders show for both icons so you can see where they are. Drag with the left mouse button to move both together. The position is saved and kept after `/reload` and logout. Right-clicking an unlocked icon opens the options panel once it exists. Lock, unlock and reset-position controls will be added with the options panel; until then you can change `locked` and `position` in the saved settings.
+**Moving them.** While locked (the default), the icons ignore clicks, so clicks go through to the game world, but the tooltip still shows. When unlocked, faint placeholders show for both icons so you can see where they are. Drag with the left mouse button to move both together. The position is saved and kept after `/reload` and logout. Right-clicking an unlocked icon opens the options panel. You can also lock, unlock and reset the position from the options panel or with `/onauto` (see below).
 
-**In combat.** Icons still show and hide. You cannot start a drag in combat, and a drag in progress stops and saves when combat starts. Changes to scale, opacity, position or lock made in combat wait until combat ends.
+**In combat.** Icons still show and hide. You cannot start a drag in combat, and a drag in progress stops and saves when combat starts. Changes to scale, opacity, position or lock made in combat wait until combat ends. If you use `/onauto lock`, `unlock` or `reset` in combat, the confirmation adds "(Applies when combat ends.)".
 
 The icon pictures are built-in game textures that are still to be confirmed on the Forever client, so they may change.
 
@@ -38,11 +37,33 @@ The icon pictures are built-in game textures that are still to be confirmed on t
 2. The folder must be named `OnAuto`, to match `OnAuto.toc`.
 3. Start the game, or type `/reload` if it is already running.
 
+## Options
+
+Open the game's options (Esc, Options, AddOns) and pick **OnAuto**, or type `/onauto`. The panel has:
+
+| Option | What it does |
+|---|---|
+| Show auto-run indicator | Show an icon while auto-run is on |
+| Show follow indicator | Show an icon while you follow another player |
+| Show leader name | Show the name of the player you follow under the icon |
+| Show walk mode indicator | Show an icon while walk mode is on |
+| Lock position | When locked, clicks pass through the icons. When unlocked, drag to move them |
+| Scale | Icon size, from 0.5 to 2.0 |
+| Opacity | Icon opacity, from 0.2 to 1.0 |
+| Reset position | Move the icons back to the default place below the minimap |
+
+Changes apply at once and are saved. The show options have no visible effect until detection is built.
+
 ## Usage
 
-| Command | What it does now |
+| Command | What it does |
 |---|---|
-| `/onauto` | Prints "OnAuto: options coming soon." The options panel will open here later. |
+| `/onauto` | Opens the OnAuto options |
+| `/onauto lock` | Locks the position |
+| `/onauto unlock` | Unlocks the position so you can drag the icons |
+| `/onauto reset` | Moves the icons back to the default position |
+
+Any other text after `/onauto` prints a short list of these commands. In combat, lock, unlock and reset are confirmed with a note that the change applies when combat ends.
 
 ## Saved settings
 
@@ -60,7 +81,7 @@ Settings are saved account-wide in `OnAuto_DB`. On each load, missing values are
 | `position` | not set | Saved icon position. Not set means the default position (below the minimap) |
 | `schemaVersion` | `1` | Version of the saved data layout |
 
-`scale`, `alpha`, `locked` and `position` are applied to the icons. The `show...` settings only matter once the states are detected.
+All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. The `show...` settings only matter once the states are detected.
 
 ## Performance
 
