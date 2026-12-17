@@ -1,0 +1,10 @@
+package-as: OnAuto
+
+ignore:
+  - spec
+  - scripts
+  - tools
+  - CONTRIBUTING.md
+  - .luacheckrc
+  - .busted
+  - .github
