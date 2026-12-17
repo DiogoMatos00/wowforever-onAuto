@@ -4,7 +4,7 @@
 
 OnAuto shows small, silent icons while auto-run, follow or walk mode is on, so you can see at a glance whether your character is on autopilot or walking. It only displays state. It never starts or stops anything.
 
-![What the OnAuto icons mean: auto-run, following, following with auto-run, and walk mode](art/icons-explained.png)
+![What the OnAuto icons mean: auto-run, following and walk mode](art/icons-explained.png)
 
 Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant to work with both the Classic and Enhanced Experience Presets.
 
@@ -16,7 +16,7 @@ Version 1 is feature-complete and has been tested in game on the Forever client 
 
 There are two small square icons (about 32 px at scale 1) with a thin dark border, side by side:
 
-- **Autopilot icon:** a footsteps icon while following, with the leader's name under it (if `showLeaderName` is on). A running icon while auto-run is on. If both are on, the follow icon shows with a small run badge in its corner.
+- **Autopilot icon:** a footsteps icon while following, with the leader's name under it (if `showLeaderName` is on). A running icon while auto-run is on.
 - **Walk icon:** a walking icon while walk mode is on.
 
 Only active icons are shown, and they close up: the first visible icon always sits at the anchor, with no gap. When nothing is active, nothing is shown. An icon whose `show...` setting is off stays hidden.
