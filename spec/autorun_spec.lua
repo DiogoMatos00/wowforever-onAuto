@@ -6,11 +6,30 @@ local BINDING_NAMES = {
 }
 
 local frame, hooked, setStateCalls
+local playerMoving, secretFlag, moveCalls, secretChecked
+local savedGlobals = {}
+local STUBBED = { "IsPlayerMoving", "issecretvalue" }
+
+before_each(function()
+    for _, k in ipairs(STUBBED) do savedGlobals[k] = _G[k] end
+end)
+after_each(function()
+    for _, k in ipairs(STUBBED) do _G[k] = savedGlobals[k] end
+end)
 
 local function load(opts)
     opts = opts or {}
     hooked = {}
     setStateCalls = 0
+    playerMoving, secretFlag, moveCalls, secretChecked = true, false, 0, 0
+    _G.IsPlayerMoving = function()
+        moveCalls = moveCalls + 1
+        return playerMoving
+    end
+    _G.issecretvalue = function()
+        secretChecked = secretChecked + 1
+        return secretFlag
+    end
     frame = { events = {}, registered = 0 }
     function frame:RegisterEvent(e)
         if not self.events[e] then
@@ -63,10 +82,25 @@ describe("AutoRun.Reduce", function()
         Reduce = load().AutoRun.Reduce
     end)
 
-    it("toggles nil and false on, true off", function()
-        assert.is_true(Reduce(nil, "toggle"))
-        assert.is_true(Reduce(false, "toggle"))
+    it("toggle turns on only when moving, from nil and false", function()
+        assert.is_true(Reduce(nil, "toggle", true))
+        assert.is_true(Reduce(false, "toggle", true))
+    end)
+
+    it("toggle while on always turns off, whatever moving says", function()
+        for _, moving in ipairs({ true, false }) do
+            assert.is_false(Reduce(true, "toggle", moving))
+        end
         assert.is_false(Reduce(true, "toggle"))
+    end)
+
+    it("toggle while not moving stays off", function()
+        for _, cur in ipairs({ false, true }) do
+            assert.is_false(Reduce(cur, "toggle", false))
+        end
+        assert.is_false(Reduce(nil, "toggle", false))
+        assert.is_false(Reduce(nil, "toggle"))
+        assert.is_false(Reduce(false, "toggle", "yes"))
     end)
 
     it("start gives true from every state", function()
@@ -171,6 +205,92 @@ describe("AutoRun wiring", function()
         assert.is_nil(ns.state.autorun)
         hooked.ToggleAutoRun()
         assert.is_true(ns.state.autorun)
+    end)
+
+    it("event order from the game: started, hook, stopped, hook (#20)", function()
+        local ns = load()
+        playerMoving = true
+        frame.onEvent(frame, "PLAYER_STOPPED_MOVING") -- nothing to clear yet
+        hooked.ToggleAutoRun()
+        assert.is_true(ns.state.autorun)
+        -- second press: stop event first, then the hook after the client applied it
+        playerMoving = false
+        frame.onEvent(frame, "PLAYER_STOPPED_MOVING")
+        assert.is_false(ns.state.autorun)
+        hooked.ToggleAutoRun()
+        assert.is_false(ns.state.autorun)
+    end)
+
+    it("hook before the stop event: icon off after the hook and stays off", function()
+        local ns = load()
+        hooked.ToggleAutoRun()
+        assert.is_true(ns.state.autorun)
+        hooked.ToggleAutoRun() -- client still reports movement
+        assert.is_false(ns.state.autorun)
+        playerMoving = false
+        frame.onEvent(frame, "PLAYER_STOPPED_MOVING")
+        assert.is_false(ns.state.autorun)
+    end)
+
+    it("toggle while on turns off even if the client reports no movement", function()
+        local ns = load()
+        hooked.ToggleAutoRun()
+        playerMoving = false
+        hooked.ToggleAutoRun()
+        assert.is_false(ns.state.autorun)
+    end)
+
+    it("toggle while not moving stays off", function()
+        local ns = load()
+        playerMoving = false
+        hooked.ToggleAutoRun()
+        assert.is_false(ns.state.autorun)
+        hooked.ToggleAutoRun()
+        assert.is_false(ns.state.autorun)
+    end)
+
+    it("a missing IsPlayerMoving counts as not moving", function()
+        local ns = load()
+        _G.IsPlayerMoving = nil
+        assert.has_no.errors(function() hooked.ToggleAutoRun() end)
+        assert.is_false(ns.state.autorun)
+    end)
+
+    it("a secret IsPlayerMoving result counts as not moving and is checked first", function()
+        local ns = load()
+        -- the value would read as true if it were compared before the secret check
+        playerMoving, secretFlag = true, true
+        assert.has_no.errors(function() hooked.ToggleAutoRun() end)
+        assert.is_false(ns.state.autorun)
+        assert.is_true(secretChecked > 0)
+        assert.are.equal(1, moveCalls)
+    end)
+
+    it("works when issecretvalue does not exist", function()
+        local ns = load()
+        _G.issecretvalue = nil
+        hooked.ToggleAutoRun()
+        assert.is_true(ns.state.autorun)
+    end)
+
+    it("the other hooks do not ask whether the player is moving", function()
+        load()
+        hooked.StartAutoRun()
+        hooked.MoveForwardStart()
+        hooked.StrafeLeftStart()
+        assert.are.equal(0, moveCalls)
+    end)
+
+    it("allocates nothing when the toggle hook leaves the state unchanged", function()
+        local ns = load()
+        playerMoving = false
+        hooked.ToggleAutoRun()
+        assert.is_false(ns.state.autorun)
+        local calls = setStateCalls
+        wow.assertNoAllocations(function()
+            hooked.ToggleAutoRun()
+        end)
+        assert.is_true(setStateCalls > calls)
     end)
 
     it("does not hook or register anything when the kill switch is off", function()

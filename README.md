@@ -25,7 +25,7 @@ The icon pictures are built-in game textures that are still to be confirmed on t
 
 **Follow.** Shows, with the leader's name under it, while you follow another player. It clears when follow ends, on a loading screen or zoning, on death and when you lose control of your character. After login or `/reload`, nothing shows until the next time you start following, even if you were already following. Turning off "Show follow indicator" stops it at once. If the game hides the leader's name, that follow start is ignored and no icon shows.
 
-**Auto-run.** Shows while auto-run is on. The game gives addons no way to ask whether auto-run is on, so OnAuto infers it from your key presses: the auto-run key turns it on or off, and pressing forward or backward cancels it. Strafing and jumping keep it on. It clears when your character stops moving, on a loading screen or zoning, on death and when you lose control. Turning off "Show auto-run indicator" stops it.
+**Auto-run.** Shows while auto-run is on. The game gives addons no way to ask whether auto-run is on, so OnAuto infers it from your key presses: the auto-run key turns it off when it is on, and turns it on only if your character is actually moving right after the key press (if that cannot be read, the icon stays off), and pressing forward or backward cancels it. Strafing and jumping keep it on. It clears when your character stops moving, on a loading screen or zoning, on death and when you lose control. Turning off "Show auto-run indicator" stops it.
 
 **Walk mode.** Shows in the second slot while walk mode is on. The game gives addons no way to ask, so OnAuto compares your current speed with your full run speed (or your swim or flight speed while swimming or flying). At most 45% of it reads as walking and at least 85% as running; anything in between keeps the last state. It checks once when you start moving and then twice a second while you move, out of combat only. Nothing runs while you stand still or are in combat. Pressing the Run/Walk key flips a known state at once. Turning off "Show walk mode indicator" stops it.
 
@@ -45,6 +45,7 @@ Auto-run icon:
 
 - Because it is inferred, it can be wrong. Running into a wall or other obstacle may leave the icon on until something clears it.
 - After login or `/reload`, the icon stays hidden until the next auto-run key press, even if you were already auto-running.
+- Pressing the auto-run key while something stops you from moving (a root, or standing against a wall) leaves the icon off, because OnAuto only shows it once you are moving.
 - Auto-run started some other way than the standard key bindings may not be noticed.
 
 Walk icon:
