@@ -6,11 +6,13 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-The icon display, the options panel, the `/onauto` commands and follow and auto-run detection are built. Detecting walk mode is not, so the walk icon does not appear yet. It is planned for a later release:
+The icon display, the options panel, the `/onauto` commands and and detection of follow, auto-run and walk mode are built. Edit Mode support is planned for a later release.
+
+Detection status:
 
 - Detecting follow, with the leader's name (built)
 - Detecting auto-run (built)
-- Detecting walk mode (planned)
+- Detecting walk mode (built)
 
 **Follow.** The follow icon, with the leader's name under it, shows while you follow another player. It clears when follow ends, on a loading screen or zoning, on death and when you lose control of your character. After login or `/reload`, nothing shows until the next time you start following, even if you were already following. Turning off "Show follow indicator" stops it at once. If the game hides the leader's name, that follow start is ignored and no icon shows.
 
@@ -24,6 +26,16 @@ The follow events have not been confirmed on the Forever client in game yet, so 
 - After login or `/reload`, the icon stays hidden until the next auto-run key press, even if you were already auto-running.
 - Auto-run started some other way than the standard key bindings may not be noticed.
 - The key bindings and events this relies on have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
+
+**Walk mode.** The walk icon shows in the second slot while walk mode is on. The game gives addons no way to ask, so OnAuto compares your current speed with your full run speed (or your swim or flight speed while swimming or flying). At most 45% of it reads as walking and at least 85% as running; anything in between keeps the last state. It checks once when you start moving and then twice a second while you move, out of combat only. Nothing runs while you stand still or are in combat. Pressing the Run/Walk key flips a known state at once. Turning off "Show walk mode indicator" stops it.
+
+### Known limits of the walk icon
+
+- It is inferred from speed, so it can be wrong. A strong slow (55% or more) can read as walking.
+- After login or `/reload`, the icon stays hidden until the first check, which happens when you start moving.
+- In combat nothing is checked, so the icon keeps its last state until combat ends and you move.
+- In some restricted situations the game hides speed values. The icon then keeps its last state.
+- The speed ratios have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
 
 ## The icons
 
@@ -65,7 +77,7 @@ Open the game's options (Esc, Options, AddOns) and pick **OnAuto**, or type `/on
 | Opacity | Icon opacity, from 0.2 to 1.0 |
 | Reset position | Move the icons back to the default place below the minimap |
 
-Changes apply at once and are saved. The walk option has no visible effect until its detection is built.
+Changes apply at once and are saved.
 
 ## Usage
 
@@ -94,7 +106,7 @@ Settings are saved account-wide in `OnAuto_DB`. On each load, missing values are
 | `position` | not set | Saved icon position. Not set means the default position (below the minimap) |
 | `schemaVersion` | `1` | Version of the saved data layout |
 
-All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow`, `showLeaderName` and `showAutorun` work now; `showWalk` only matters once walk mode is detected.
+All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow`, `showLeaderName`, `showAutorun` and `showWalk` work now.
 
 ## Performance
 
