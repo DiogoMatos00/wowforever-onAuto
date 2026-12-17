@@ -16,16 +16,22 @@ AutoRun.ENABLED = true
 -------------------------------------------------------------------------------
 
 -- Returns the new auto-run state (true, false or nil) for an input.
---   toggle:                    nil/false -> true, true -> false
+--   toggle:                    true -> false; otherwise true only if `moving`
+--                              (in game the client can fire PLAYER_STOPPED_MOVING
+--                              before the toggle hook, so a blind flip would turn
+--                              the icon back on after the second press)
 --   start:                     true
 --   stop, forward, backward:   false (pressing forward or back cancels auto-run)
 --   stopped_moving:            false
 --   leaving_world, dead,
 --   control_lost:              false
 --   strafe, jump, unknown:     unchanged (auto-run continues)
-function AutoRun.Reduce(current, input)
+function AutoRun.Reduce(current, input, moving)
     if input == "toggle" then
-        return current ~= true
+        if current == true then
+            return false
+        end
+        return moving == true
     elseif input == "start" then
         return true
     elseif input == "stop" or input == "forward" or input == "backward"
@@ -82,12 +88,34 @@ end
 -- One function per input, created once at install time and reused for every call.
 -- A hook runs after the original, so it can only observe.
 local hookFunctions = {}
+-- True only when the client says the player is moving. A missing function or
+-- a secret return counts as not moving, so a toggle never shows an unconfirmed
+-- icon. Called from the toggle hook only, after the client applied the toggle.
+local function isMoving()
+    if type(IsPlayerMoving) ~= "function" then
+        return false
+    end
+    local moving = IsPlayerMoving()
+    if issecretvalue and issecretvalue(moving) then
+        return false
+    end
+    return moving == true
+end
+
 local function hookFor(input)
     local fn = hookFunctions[input]
     if not fn then
-        fn = function()
-            if enabled then
-                ns.SetState("autorun", Reduce(ns.state.autorun, input))
+        if input == "toggle" then
+            fn = function()
+                if enabled then
+                    ns.SetState("autorun", Reduce(ns.state.autorun, input, isMoving()))
+                end
+            end
+        else
+            fn = function()
+                if enabled then
+                    ns.SetState("autorun", Reduce(ns.state.autorun, input))
+                end
             end
         end
         hookFunctions[input] = fn
