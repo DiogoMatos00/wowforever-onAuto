@@ -93,6 +93,39 @@ describe("art/logo-400.png", function()
         assert.are.equal(400, be32(png, 17))
         assert.are.equal(400, be32(png, 21))
     end)
+
+    -- Walks the chunk list; returns the chunk types in order and the
+    -- concatenated IDAT data.
+    local function chunks(data)
+        local types, idat, pos = {}, {}, 9
+        while pos <= #data do
+            local len = be32(data, pos)
+            local ctype = data:sub(pos + 4, pos + 7)
+            types[#types + 1] = ctype
+            if ctype == "IDAT" then idat[#idat + 1] = data:sub(pos + 8, pos + 7 + len) end
+            pos = pos + 12 + len
+        end
+        assert.are.equal(#data + 1, pos, "chunk lengths do not add up to the file size")
+        return types, table.concat(idat)
+    end
+
+    it("holds only IHDR, IDAT and IEND chunks", function()
+        local types = chunks(png)
+        assert.are.equal("IHDR", types[1])
+        assert.are.equal("IEND", types[#types])
+        for _, t in ipairs(types) do
+            assert.is_true(t == "IHDR" or t == "IDAT" or t == "IEND", "unexpected chunk " .. t)
+        end
+    end)
+
+    it("has the same pixel data as the version on origin/main", function()
+        local code, orig = sh("git -C " .. q(repo) .. " show origin/main:art/logo-400.png")
+        assert.are.equal(0, code)
+        local _, mine = chunks(png)
+        local _, theirs = chunks(orig)
+        assert.is_true(#mine > 0)
+        assert.is_true(mine == theirs, "IDAT data differs from origin/main")
+    end)
 end)
 
 describe("logo packaging", function()

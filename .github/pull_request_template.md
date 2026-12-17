@@ -10,16 +10,6 @@ Closes #<!-- issue -->
 - Test run: <!-- what was tested (the change and what uses it), commands and results; say if the full suite was run -->
 - Checks before the PR: <!-- secrets, code scan, dependencies: results -->
 - Manual / end-to-end: <!-- what was exercised and how -->
-- QA verdict: PASS <!-- summary of the test report -->
-
-## Security review
-- Verdict: PASS <!-- no High/Critical -->
-- Findings fixed: 
-- Accepted / follow-up issues (Medium/Low): 
-
-## Code review
-- Reviewed with the human at commit: <!-- sha -->
-- Changes made during review: 
 
 ## Docs
 <!-- README / docs / CHANGELOG entries -->

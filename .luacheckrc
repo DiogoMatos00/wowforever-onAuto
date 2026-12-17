@@ -1,6 +1,6 @@
 std = "lua51"
 max_line_length = false
-exclude_files = { ".worktrees/", ".release/" }
+exclude_files = { ".release/" }
 
 -- Globals the addon is allowed to write.
 globals = {

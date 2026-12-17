@@ -192,6 +192,27 @@ describe("scripts/package.sh", function()
     end)
 end)
 
+describe("release version", function()
+    it("OnAuto.toc declares version 1.0.0", function()
+        assert.are.equal("1.0.0", readFile(repo .. "/OnAuto.toc"):match("## Version:%s*([^\r\n]+)"))
+    end)
+
+    it("the player zip built from a copy of the real files is named OnAuto-1.0.0.zip", function()
+        local d = mktemp()
+        sh("mkdir -p " .. q(d .. "/scripts"))
+        sh("cp " .. q(repo .. "/scripts/package.sh") .. " " .. q(d .. "/scripts/"))
+        sh("cp " .. q(repo .. "/OnAuto.toc") .. " " .. q(d .. "/"))
+        sh("cp " .. q(repo .. "/") .. "*.lua " .. q(d .. "/"))
+        if sh("test -d " .. q(repo .. "/Media")) == 0 then sh("cp -R " .. q(repo .. "/Media") .. " " .. q(d .. "/")) end
+        writeFile(d .. "/LICENSE", "MIT")
+        local code, out = sh("sh " .. q(d .. "/scripts/package.sh"))
+        local _, names = sh("ls " .. q(d .. "/.release"))
+        sh("rm -rf " .. q(d))
+        assert.are.equal(0, code, out)
+        assert.are.equal("OnAuto-1.0.0.zip", (names:gsub("%s+$", "")))
+    end)
+end)
+
 describe(".pkgmeta", function()
     local meta = readFile(repo .. "/.pkgmeta")
 
