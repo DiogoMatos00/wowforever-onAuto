@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-17
 
 ### Removed
 
@@ -46,4 +46,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Auto-run icon stayed on after pressing the auto-run key a second time. The key now turns the icon off when it is on, and turns it on only if your character is moving right after the press; if that cannot be read, the icon stays off. (#20)
 
+[1.0.1]: https://github.com/DiogoMatos00/wowforever-onAuto/releases/tag/v1.0.1
 [1.0.0]: https://github.com/DiogoMatos00/wowforever-onAuto/releases/tag/v1.0.0
