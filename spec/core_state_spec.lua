@@ -125,6 +125,61 @@ describe("Core", function()
         end)
     end)
 
+    describe("load footprint", function()
+        it("creates only OnAuto_DB and SLASH_ONAUTO1 as globals", function()
+            _G.SLASH_ONAUTO1, _G.OnAuto_DB = nil, nil
+            local before = {}
+            for k in pairs(_G) do before[k] = true end
+            local ns2, frame2, _, scripts2 = loadCore()
+            scripts2.OnEvent(frame2, "ADDON_LOADED", "OnAuto")
+            scripts2.OnEvent(frame2, "PLAYER_LOGIN")
+            local created = {}
+            for k in pairs(_G) do
+                if not before[k] then created[#created + 1] = k end
+            end
+            table.sort(created)
+            assert.are.same({ "OnAuto_DB", "SLASH_ONAUTO1" }, created)
+            local slash = {}
+            for k in pairs(_G.SlashCmdList) do slash[#slash + 1] = k end
+            assert.are.same({ "ONAUTO" }, slash)
+            assert.is_not_nil(ns2.db)
+        end)
+
+        it("fills every default on a first load and keeps position unset", function()
+            scripts.OnEvent(frame, "ADDON_LOADED", "OnAuto")
+            for key, value in pairs(ns.DEFAULTS) do
+                assert.are.equal(value, _G.OnAuto_DB[key])
+            end
+            assert.is_nil(_G.OnAuto_DB.position)
+        end)
+
+        it("replaces a non-table saved variable with a full default table", function()
+            _G.OnAuto_DB = 42
+            scripts.OnEvent(frame, "ADDON_LOADED", "OnAuto")
+            assert.are.equal("table", type(_G.OnAuto_DB))
+            assert.is_true(_G.OnAuto_DB.showLeaderName)
+            assert.are.equal(1, _G.OnAuto_DB.schemaVersion)
+        end)
+
+        it("does not touch the saved data for other addons or on login", function()
+            _G.OnAuto_DB = { scale = 3 }
+            scripts.OnEvent(frame, "ADDON_LOADED", "Other")
+            scripts.OnEvent(frame, "PLAYER_LOGIN")
+            assert.are.same({ scale = 3 }, _G.OnAuto_DB)
+        end)
+
+        it("lists the files in load order in the .toc", function()
+            local toc = assert(io.open("OnAuto.toc")):read("*a")
+            assert.is_truthy(toc:find("## Interface: 16001", 1, true))
+            assert.is_truthy(toc:find("## SavedVariables: OnAuto_DB", 1, true))
+            local files = {}
+            for line in toc:gmatch("[^\r\n]+") do
+                if not line:find("^#") then files[#files + 1] = line end
+            end
+            assert.are.same({ "Locale.lua", "Defaults.lua", "Core.lua" }, files)
+        end)
+    end)
+
     describe("slash command", function()
         it("prints the placeholder line", function()
             assert.are.equal("/onauto", _G.SLASH_ONAUTO1)
