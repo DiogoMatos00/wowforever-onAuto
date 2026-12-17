@@ -28,7 +28,7 @@ local function installSettings()
         end,
         CreateSliderOptions = function(low, high, step)
             local o = { low = low, high = high, step = step }
-            function o.SetLabelFormatter(_, kind) o.label = kind end
+            function o.SetLabelFormatter(_, kind, fmt) o.label, o.formatter = kind, fmt end
             return o
         end,
         CreateSlider = function(cat, setting, options, tip)
@@ -135,6 +135,14 @@ describe("settings panel wiring", function()
         for _, s in ipairs(rec.sliders) do assert.are.equal(1, s.options.label) end
     end)
 
+    it("formats slider values with two decimals", function()
+        for _, s in ipairs(rec.sliders) do
+            assert.are.equal("0.55", s.options.formatter(0.55000000000001))
+            assert.are.equal("2.00", s.options.formatter(2))
+            assert.are.equal("0.20", s.options.formatter(0.2))
+        end
+    end)
+
     it("ignores the stale module list when a module lacks SetEnabled", function()
         ns.AutoRun = {}
         assert.has_no.errors(function() rec.settings.OnAuto_showAutorun:callback(true) end)
@@ -193,7 +201,7 @@ describe("Options.lua source rules", function()
     end)
 
     it("does not touch protected frames or secure state", function()
-        for _, banned in ipairs({ "SecureHandler", "InCombatLockdown", "_G%[", "setfenv", "ClearAllPoints" }) do
+        for _, banned in ipairs({ "SecureHandler", "_G%[", "setfenv", "ClearAllPoints" }) do
             assert.is_nil(source:find(banned), banned)
         end
     end)
@@ -210,5 +218,51 @@ describe("Options.lua source rules", function()
     it("has no leftover reference to the removed placeholder string", function()
         local all = readFile("Core.lua") .. readFile("Locale.lua") .. source
         assert.is_nil(all:find("OPTIONS_COMING_SOON", 1, true))
+    end)
+end)
+
+describe("slash confirmations in and out of combat", function()
+    local ns, printed, realPrint
+    before_each(function()
+        installSettings()
+        ns = loadOptions()
+        printed = {}
+        realPrint = _G.print
+        _G.print = function(m) printed[#printed + 1] = m end
+    end)
+    after_each(function()
+        _G.print = realPrint
+        _G.InCombatLockdown = nil
+        cleanup()
+    end)
+
+    it("prints the plain line out of combat", function()
+        _G.InCombatLockdown = function() return false end
+        ns.HandleSlash("lock")
+        ns.HandleSlash("unlock")
+        ns.HandleSlash("reset")
+        assert.are.same({ ns.L["MSG_LOCKED"], ns.L["MSG_UNLOCKED"], ns.L["MSG_RESET"] }, printed)
+    end)
+
+    it("adds the after-combat note in combat, still as one line", function()
+        _G.InCombatLockdown = function() return true end
+        ns.HandleSlash("lock")
+        ns.HandleSlash("unlock")
+        ns.HandleSlash("reset")
+        assert.are.equal(3, #printed)
+        assert.are.equal(ns.L["MSG_LOCKED"] .. " " .. ns.L["MSG_AFTER_COMBAT"], printed[1])
+        assert.are.equal(ns.L["MSG_UNLOCKED"] .. " " .. ns.L["MSG_AFTER_COMBAT"], printed[2])
+        assert.are.equal(ns.L["MSG_RESET"] .. " " .. ns.L["MSG_AFTER_COMBAT"], printed[3])
+        assert.are.equal(3, #ns.calls)
+    end)
+
+    it("never adds the note to help or when the combat query is missing", function()
+        _G.InCombatLockdown = function() return true end
+        ns.HandleSlash("what")
+        assert.are.same({ ns.L["MSG_HELP"] }, printed)
+        _G.InCombatLockdown = nil
+        printed = {}
+        ns.HandleSlash("lock")
+        assert.are.same({ ns.L["MSG_LOCKED"] }, printed)
     end)
 end)
