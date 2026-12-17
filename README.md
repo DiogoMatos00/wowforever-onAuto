@@ -6,9 +6,9 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-The icon display, the options panel, the `/onauto` commands and and detection of follow, auto-run and walk mode are built. Edit Mode support is planned for a later release.
+The icon display, the options panel, the `/onauto` commands and the detection of follow, auto-run and walk mode are built. Edit Mode support is planned for a later release.
 
-Detection status:
+Detection:
 
 - Detecting follow, with the leader's name (built)
 - Detecting auto-run (built)
@@ -106,7 +106,7 @@ Settings are saved account-wide in `OnAuto_DB`. On each load, missing values are
 | `position` | not set | Saved icon position. Not set means the default position (below the minimap) |
 | `schemaVersion` | `1` | Version of the saved data layout |
 
-All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow`, `showLeaderName`, `showAutorun` and `showWalk` work now.
+All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow`, `showLeaderName`, `showAutorun` and `showWalk` now work.
 
 ## Performance
 
