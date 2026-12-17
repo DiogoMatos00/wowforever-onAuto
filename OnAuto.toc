@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: OnAuto
+## Notes: Shows when auto-run, follow or walk mode is on.
+## Author: Diogo Matos
+## Version: 0.1.0
+## SavedVariables: OnAuto_DB
+
+Locale.lua
+Defaults.lua
+Core.lua
