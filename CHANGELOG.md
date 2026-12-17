@@ -32,3 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - If combat starts while Edit Mode is open, the change applies when combat ends. If the Edit Mode notifications are not available, nothing changes and `/onauto unlock` still works. (#8)
 - `/onauto lock` while Edit Mode is open saves the setting, but the icons stay movable until Edit Mode closes. (#8)
 - Integration tests covering the addon as a whole. (#8)
+
+### Fixed
+
+- Auto-run icon stayed on after pressing the auto-run key a second time. The key now turns the icon off when it is on, and turns it on only if your character is moving right after the press; if that cannot be read, the icon stays off. (#20)
