@@ -28,7 +28,11 @@ local function load(opts)
     _G.CreateFrame = function() return frame end
     _G.hooksecurefunc = function(name, fn) hooked[name] = fn end
     for _, name in ipairs(BINDING_NAMES) do
-        _G[name] = (opts.missing and opts.missing[name]) and nil or function() end
+        if opts.missing and opts.missing[name] then
+            _G[name] = nil
+        else
+            _G[name] = function() end
+        end
     end
 
     local ns = { OnLogin = {}, state = {} }
@@ -36,7 +40,9 @@ local function load(opts)
         setStateCalls = setStateCalls + 1
         ns.state[key] = value
     end
-    ns.db = opts.nodb and nil or { showAutorun = opts.show ~= false }
+    if not opts.nodb then
+        ns.db = { showAutorun = opts.show ~= false }
+    end
     for _, file in ipairs({ "Locale.lua", "Defaults.lua" }) do
         wow.loadAddonFile(file, ns)
     end
@@ -146,9 +152,10 @@ describe("AutoRun wiring", function()
     it("stays off at login when showAutorun is off, and ignores hooks", function()
         local ns = load({ show = false })
         assert.are.equal(0, frame.registered)
+        local calls = setStateCalls
         hooked.ToggleAutoRun()
         assert.is_nil(ns.state.autorun)
-        assert.are.equal(0, setStateCalls)
+        assert.are.equal(calls, setStateCalls)
     end)
 
     it("clears the state and ignores hooks once disabled", function()
