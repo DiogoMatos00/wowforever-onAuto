@@ -39,17 +39,26 @@ end
 -- if the memory in use grew.
 function M.assertNoAllocations(fn, n)
     n = n or 100
-    fn()
+    -- Collect, then stop the collector before the warm-up call, so anything
+    -- the warm-up creates once (interned strings, caches) stays alive and is
+    -- not counted again in the measured calls.
     collectgarbage("collect")
     collectgarbage("stop")
-    local before = collectgarbage("count")
-    for _ = 1, n do
+    local ok, err = pcall(function()
         fn()
-    end
-    local after = collectgarbage("count")
+        local before = collectgarbage("count")
+        for _ = 1, n do
+            fn()
+        end
+        return collectgarbage("count") - before
+    end)
     collectgarbage("restart")
-    if after > before then
-        error(string.format("allocated %.3f KB over %d calls", after - before, n), 2)
+    if not ok then
+        error(err, 2)
+    end
+    local grown = err
+    if grown > 0 then
+        error(string.format("allocated %.3f KB over %d calls", grown, n), 2)
     end
 end
 
