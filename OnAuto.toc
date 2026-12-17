@@ -10,3 +10,4 @@ Defaults.lua
 Core.lua
 Display.lua
 Options.lua
+Follow.lua
