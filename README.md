@@ -1,3 +1,5 @@
+<p align="center"><img src="art/logo-400.png" alt="OnAuto logo" width="128"></p>
+
 # OnAuto
 
 OnAuto shows small, silent icons while auto-run, follow or walk mode is on, so you can see at a glance whether your character is on autopilot or walking. It only displays state. It never starts or stops anything.
@@ -126,7 +128,7 @@ Contributor notes are in `CONTRIBUTING.md`.
 
 ### Building the zip
 
-`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The `.pkgmeta` file holds the same rules for the BigWigs packager.
+`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The zip also includes `Media/` (the in-game icon). `art/` (the logo source and the 400x400 image for project pages) is left out. The `.pkgmeta` file holds the same rules for the BigWigs packager.
 
 ## License
 
