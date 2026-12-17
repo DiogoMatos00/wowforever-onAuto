@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Removed
+
+- The run badge on the follow icon. Following and auto-run never overlap in game (starting one stops the other), so it could never show. (#33)
+
 ## [1.0.0] - 2026-12-17
 
 ### Added
