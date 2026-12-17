@@ -1,0 +1,6 @@
+return {
+  _all = {
+    ROOT = { "spec" },
+    pattern = "_spec",
+  },
+}
