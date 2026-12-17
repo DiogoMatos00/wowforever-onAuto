@@ -25,7 +25,7 @@ scripts/check-perf.sh            # fail if OnUpdate is used in addon files
 Single-file forms:
 
 ```sh
-luacheck Core.lua
+luacheck <file>
 busted spec/<name>_spec.lua
 ```
 
