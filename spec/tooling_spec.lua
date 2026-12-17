@@ -32,9 +32,9 @@ describe("assertNoAllocations, subtle cases", function()
     it("restarts the collector after a failure", function()
         fails(function() return {} end)
         local before = collectgarbage("count")
-        for _ = 1, 20000 do local _ = { 1, 2, 3 } end
-        collectgarbage("step", 0)
-        assert.is_true(collectgarbage("count") - before < 400)
+        for _ = 1, 200000 do local _ = { 1, 2, 3 } end
+        -- about 15 MB if the collector were still stopped
+        assert.is_true(collectgarbage("count") - before < 4000)
     end)
 end)
 
