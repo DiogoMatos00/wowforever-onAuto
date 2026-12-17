@@ -6,36 +6,7 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-The icon display, the options panel, the `/onauto` commands and the detection of follow, auto-run and walk mode are built. Edit Mode support is planned for a later release.
-
-Detection:
-
-- Detecting follow, with the leader's name (built)
-- Detecting auto-run (built)
-- Detecting walk mode (built)
-
-**Follow.** The follow icon, with the leader's name under it, shows while you follow another player. It clears when follow ends, on a loading screen or zoning, on death and when you lose control of your character. After login or `/reload`, nothing shows until the next time you start following, even if you were already following. Turning off "Show follow indicator" stops it at once. If the game hides the leader's name, that follow start is ignored and no icon shows.
-
-The follow events have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
-
-**Auto-run.** The run icon shows while auto-run is on. The game gives addons no way to ask whether auto-run is on, so OnAuto infers it from your key presses: the auto-run key turns it on or off, and pressing forward or backward cancels it. Strafing and jumping keep it on. It clears when your character stops moving, on a loading screen or zoning, on death and when you lose control. Turning off "Show auto-run indicator" stops it. If you follow and auto-run at once, the follow icon gets a small run badge.
-
-### Known limits of the auto-run icon
-
-- Because it is inferred, it can be wrong. Running into a wall or other obstacle may leave the icon on until something clears it.
-- After login or `/reload`, the icon stays hidden until the next auto-run key press, even if you were already auto-running.
-- Auto-run started some other way than the standard key bindings may not be noticed.
-- The key bindings and events this relies on have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
-
-**Walk mode.** The walk icon shows in the second slot while walk mode is on. The game gives addons no way to ask, so OnAuto compares your current speed with your full run speed (or your swim or flight speed while swimming or flying). At most 45% of it reads as walking and at least 85% as running; anything in between keeps the last state. It checks once when you start moving and then twice a second while you move, out of combat only. Nothing runs while you stand still or are in combat. Pressing the Run/Walk key flips a known state at once. Turning off "Show walk mode indicator" stops it.
-
-### Known limits of the walk icon
-
-- It is inferred from speed, so it can be wrong. A strong slow (55% or more) can read as walking.
-- After login or `/reload`, the icon stays hidden until the first check, which happens when you start moving.
-- In combat nothing is checked, so the icon keeps its last state until combat ends and you move.
-- In some restricted situations the game hides speed values. The icon then keeps its last state.
-- The speed ratios have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
+Version 1 is feature-complete: the follow, auto-run and walk icons, the options panel, the `/onauto` commands and Edit Mode support are all built. It still needs testing in the game, because several game events and values it relies on are not confirmed on the Forever client yet (see Known limits). Report anything that fails to show or to clear.
 
 ## The icons
 
@@ -48,13 +19,44 @@ Only active icons are shown, and they close up: the first visible icon always si
 
 Hover an icon for a tooltip ("Auto-run is on", "Following <name>" or "Walk mode is on"). The icons are silent: no sound, no flashing.
 
-**Position.** By default the icons sit just below the minimap, at the top right of the screen. Scale and opacity come from the `scale` and `alpha` settings.
+The icon pictures are built-in game textures that are still to be confirmed on the Forever client, so they may change.
 
-**Moving them.** While locked (the default), the icons ignore clicks, so clicks go through to the game world, but the tooltip still shows. When unlocked, faint placeholders show for both icons so you can see where they are. Drag with the left mouse button to move both together. The position is saved and kept after `/reload` and logout. Right-clicking an unlocked icon opens the options panel. You can also lock, unlock and reset the position from the options panel or with `/onauto` (see below).
+## What each icon shows
+
+**Follow.** Shows, with the leader's name under it, while you follow another player. It clears when follow ends, on a loading screen or zoning, on death and when you lose control of your character. After login or `/reload`, nothing shows until the next time you start following, even if you were already following. Turning off "Show follow indicator" stops it at once. If the game hides the leader's name, that follow start is ignored and no icon shows.
+
+**Auto-run.** Shows while auto-run is on. The game gives addons no way to ask whether auto-run is on, so OnAuto infers it from your key presses: the auto-run key turns it on or off, and pressing forward or backward cancels it. Strafing and jumping keep it on. It clears when your character stops moving, on a loading screen or zoning, on death and when you lose control. Turning off "Show auto-run indicator" stops it.
+
+**Walk mode.** Shows in the second slot while walk mode is on. The game gives addons no way to ask, so OnAuto compares your current speed with your full run speed (or your swim or flight speed while swimming or flying). At most 45% of it reads as walking and at least 85% as running; anything in between keeps the last state. It checks once when you start moving and then twice a second while you move, out of combat only. Nothing runs while you stand still or are in combat. Pressing the Run/Walk key flips a known state at once. Turning off "Show walk mode indicator" stops it.
+
+## Position and moving the icons
+
+By default the icons sit just below the minimap, at the top right of the screen. Scale and opacity come from the `scale` and `alpha` settings.
+
+**Lock and unlock.** While locked (the default), the icons ignore clicks, so clicks go through to the game world, but the tooltip still shows. When unlocked, faint placeholders show for both icons so you can see where they are. Drag with the left mouse button to move both together. The position is saved and kept after `/reload` and logout. Right-clicking an unlocked icon opens the options panel. You can also lock, unlock and reset the position from the options panel or with `/onauto` (see below).
+
+**Moving the icons with Edit Mode.** While the game's Edit Mode is open, the icons behave as if unlocked: the placeholders show, you can drag them and right-click them. Your saved lock setting does not change. When you close Edit Mode, any drag ends, the position is saved and the saved lock setting applies again. If combat starts while Edit Mode is open, the change applies when combat ends. If you use `/onauto lock` while Edit Mode is open, the setting is saved but the icons stay movable until Edit Mode closes.
 
 **In combat.** Icons still show and hide. You cannot start a drag in combat, and a drag in progress stops and saves when combat starts. Changes to scale, opacity, position or lock made in combat wait until combat ends. If you use `/onauto lock`, `unlock` or `reset` in combat, the confirmation adds "(Applies when combat ends.)".
 
-The icon pictures are built-in game textures that are still to be confirmed on the Forever client, so they may change.
+## Known limits
+
+Auto-run icon:
+
+- Because it is inferred, it can be wrong. Running into a wall or other obstacle may leave the icon on until something clears it.
+- After login or `/reload`, the icon stays hidden until the next auto-run key press, even if you were already auto-running.
+- Auto-run started some other way than the standard key bindings may not be noticed.
+
+Walk icon:
+
+- It is inferred from speed, so it can be wrong. A strong slow (55% or more) can read as walking.
+- After login or `/reload`, the icon stays hidden until the first check, which happens when you start moving.
+- In combat nothing is checked, so the icon keeps its last state until combat ends and you move.
+- In some restricted situations the game hides speed values. The icon then keeps its last state.
+
+All icons:
+
+- The game events, key bindings, speed ratios and Edit Mode notifications OnAuto relies on have not been confirmed on the Forever client in game yet. If the Edit Mode notifications are not available, Edit Mode has no effect and `/onauto unlock` still works.
 
 ## Install
 
@@ -106,7 +108,7 @@ Settings are saved account-wide in `OnAuto_DB`. On each load, missing values are
 | `position` | not set | Saved icon position. Not set means the default position (below the minimap) |
 | `schemaVersion` | `1` | Version of the saved data layout |
 
-All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow`, `showLeaderName`, `showAutorun` and `showWalk` now work.
+All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. The `show...` settings take effect at once.
 
 ## Performance
 
