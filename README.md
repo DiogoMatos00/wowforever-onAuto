@@ -74,6 +74,8 @@ All icons:
 
 Open the game's options (Esc, Options, AddOns) and pick **OnAuto**, or type `/onauto`. The panel has:
 
+![The OnAuto options panel in the game's Options, under AddOns](art/options.png)
+
 | Option | What it does |
 |---|---|
 | Show auto-run indicator | Show an icon while auto-run is on |
@@ -130,7 +132,7 @@ Contributor notes are in `CONTRIBUTING.md`.
 
 ### Building the zip
 
-`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The zip also includes `Media/` (the in-game icon). `art/` holds images for the project pages (the logo and the icon guide) and is left out. The `.pkgmeta` file holds the same rules for the BigWigs packager.
+`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The zip also includes `Media/` (the in-game icon). `art/` holds images for the project pages (the logo, the icon guide and the options screenshot) and is left out. The `.pkgmeta` file holds the same rules for the BigWigs packager.
 
 ## License
 
