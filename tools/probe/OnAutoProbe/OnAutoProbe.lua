@@ -37,8 +37,7 @@ local function fmt(label, v)
 end
 
 -- IsPlayerMoving, IsMounted, IsSwimming, InCombatLockdown and GetUnitSpeed
--- are documented in the Forever source. strlower and strtrim are unverified
--- on Forever (guarded).
+-- are documented in the Forever source.
 local function speedLine()
     if not GetUnitSpeed then
         missing("GetUnitSpeed")
@@ -191,7 +190,7 @@ end
 
 SLASH_ONAUTOPROBE1 = "/probe"
 SlashCmdList.ONAUTOPROBE = function(msg)
-    local cmd = strlower and strlower(strtrim and strtrim(msg or "") or (msg or "")) or (msg or "")
+    local cmd = string.lower(string.match(msg or "", "^%s*(.-)%s*$"))
     if cmd == "speed" then
         speedLine()
     elseif cmd == "watch" then

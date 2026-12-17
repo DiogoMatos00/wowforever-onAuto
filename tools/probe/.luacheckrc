@@ -5,5 +5,5 @@ read_globals = {
     "GetTime", "GetBuildInfo", "GetUnitSpeed", "IsPlayerMoving", "IsMounted",
     "IsSwimming", "InCombatLockdown", "issecretvalue", "canaccessvalue",
     "hooksecurefunc", "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage",
-    "strlower", "strtrim", "date",
+    "date",
 }
