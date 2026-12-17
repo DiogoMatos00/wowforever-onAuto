@@ -4,6 +4,8 @@
 
 OnAuto shows small, silent icons while auto-run, follow or walk mode is on, so you can see at a glance whether your character is on autopilot or walking. It only displays state. It never starts or stops anything.
 
+![What the OnAuto icons mean: auto-run, following, following with auto-run, and walk mode](art/icons-explained.png)
+
 Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant to work with both the Classic and Enhanced Experience Presets.
 
 ## Status
@@ -128,7 +130,7 @@ Contributor notes are in `CONTRIBUTING.md`.
 
 ### Building the zip
 
-`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The zip also includes `Media/` (the in-game icon). `art/` (the logo source and the 400x400 image for project pages) is left out. The `.pkgmeta` file holds the same rules for the BigWigs packager.
+`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The zip also includes `Media/` (the in-game icon). `art/` holds images for the project pages (the logo and the icon guide) and is left out. The `.pkgmeta` file holds the same rules for the BigWigs packager.
 
 ## License
 
