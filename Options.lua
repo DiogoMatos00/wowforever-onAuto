@@ -95,13 +95,19 @@ local function addCheckbox(variable, key, name, tooltip, callback)
     Settings.CreateCheckbox(category, setting, tooltip)
 end
 
+local function formatValue(value)
+    return string.format("%.2f", value)
+end
+
 local function addSlider(variable, key, name, tooltip, low, high, step)
     local setting = Settings.RegisterAddOnSetting(category, variable, key, ns.db,
         Settings.VarType.Number, name, ns.DEFAULTS[key])
     setting:SetValueChangedCallback(onLayoutChanged)
     local options = Settings.CreateSliderOptions(low, high, step)
-    -- Unverified on Forever: MinimalSliderWithSteppersMixin.Label.Right shows the value.
-    options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right)
+    -- MinimalSliderWithSteppersMixin.Label.Right with a formatter is the pattern of
+    -- Blizzard_ImplementationReadme.lua on the forever branch. Two decimals keep
+    -- float steps such as 0.55 from showing as 0.5500000001.
+    options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, formatValue)
     Settings.CreateSlider(category, setting, options, tooltip)
 end
 
@@ -140,19 +146,28 @@ ns.OnLogin[#ns.OnLogin + 1] = register
 -- /onauto
 -------------------------------------------------------------------------------
 
+-- In combat the display queues the change, so say when it will apply.
+local function printDone(message)
+    if InCombatLockdown and InCombatLockdown() then
+        print(message .. " " .. L["MSG_AFTER_COMBAT"])
+    else
+        print(message)
+    end
+end
+
 function ns.HandleSlash(msg)
     local command = ns.ParseCommand(msg)
     if command == "options" then
         ns.OpenOptions()
     elseif command == "lock" then
         ns.Display:SetLocked(true)
-        print(L["MSG_LOCKED"])
+        printDone(L["MSG_LOCKED"])
     elseif command == "unlock" then
         ns.Display:SetLocked(false)
-        print(L["MSG_UNLOCKED"])
+        printDone(L["MSG_UNLOCKED"])
     elseif command == "reset" then
         ns.Display:ResetPosition()
-        print(L["MSG_RESET"])
+        printDone(L["MSG_RESET"])
     else
         print(L["MSG_HELP"])
     end

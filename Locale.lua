@@ -35,6 +35,7 @@ L["OPT_RESET_TIP"] = "Move the icons back to the default place."
 L["MSG_LOCKED"] = "OnAuto: position locked."
 L["MSG_UNLOCKED"] = "OnAuto: position unlocked. Drag the icon to move it."
 L["MSG_RESET"] = "OnAuto: position reset."
+L["MSG_AFTER_COMBAT"] = "(Applies when combat ends.)"
 L["MSG_HELP"] = "OnAuto: /onauto opens the options. /onauto lock, /onauto unlock, /onauto reset."
 
 ns.L = L
