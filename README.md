@@ -6,11 +6,15 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-The icon display, the options panel and the `/onauto` commands are built. Detecting auto-run, follow and walk is not, so the icons do not appear during normal play yet. Detection is planned for later releases:
+The icon display, the options panel, the `/onauto` commands and follow detection are built. Detecting auto-run and walk is not, so those icons do not appear yet. They are planned for later releases:
 
+- Detecting follow, with the leader's name (built)
 - Detecting auto-run (planned)
-- Detecting follow, with the leader's name (planned)
 - Detecting walk mode (planned)
+
+**Follow.** The follow icon, with the leader's name under it, shows while you follow another player. It clears when follow ends, on a loading screen or zoning, on death and when you lose control of your character. After login or `/reload`, nothing shows until the next time you start following, even if you were already following. Turning off "Show follow indicator" stops it at once. If the game hides the leader's name, that follow start is ignored and no icon shows.
+
+The follow events have not been confirmed on the Forever client in game yet, so report it if the icon fails to show or to clear.
 
 ## The icons
 
@@ -52,7 +56,7 @@ Open the game's options (Esc, Options, AddOns) and pick **OnAuto**, or type `/on
 | Opacity | Icon opacity, from 0.2 to 1.0 |
 | Reset position | Move the icons back to the default place below the minimap |
 
-Changes apply at once and are saved. The show options have no visible effect until detection is built.
+Changes apply at once and are saved. The auto-run and walk options have no visible effect until their detection is built.
 
 ## Usage
 
@@ -81,7 +85,7 @@ Settings are saved account-wide in `OnAuto_DB`. On each load, missing values are
 | `position` | not set | Saved icon position. Not set means the default position (below the minimap) |
 | `schemaVersion` | `1` | Version of the saved data layout |
 
-All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. The `show...` settings only matter once the states are detected.
+All of these can be changed in the options panel. `scale` and `alpha` are kept within 0.5 to 2.0 and 0.2 to 1.0 when the panel loads. `showFollow` and `showLeaderName` work now; `showAutorun` and `showWalk` only matter once those states are detected.
 
 ## Performance
 
