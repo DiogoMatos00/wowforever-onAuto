@@ -155,6 +155,8 @@ local function printDone(message)
     end
 end
 
+-- Handles /onauto <msg>: opens the options, runs lock, unlock or reset, or
+-- prints the help line.
 function ns.HandleSlash(msg)
     local command = ns.ParseCommand(msg)
     if command == "options" then
