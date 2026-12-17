@@ -165,19 +165,17 @@ describe("Core", function()
             for line in toc:gmatch("[^\r\n]+") do
                 if not line:find("^#") then files[#files + 1] = line end
             end
-            assert.are.same({ "Locale.lua", "Defaults.lua", "Core.lua", "Display.lua" }, files)
+            assert.are.same({ "Locale.lua", "Defaults.lua", "Core.lua", "Display.lua", "Options.lua" }, files)
         end)
     end)
 
     describe("slash command", function()
-        it("prints the placeholder line", function()
+        it("uses one slash name and hands the text to the options handler", function()
             assert.are.equal("/onauto", _G.SLASH_ONAUTO1)
-            local printed
-            local realPrint = _G.print
-            _G.print = function(msg) printed = msg end
-            _G.SlashCmdList.ONAUTO("")
-            _G.print = realPrint
-            assert.are.equal("OnAuto: options coming soon.", printed)
+            local got
+            ns.HandleSlash = function(msg) got = msg end
+            _G.SlashCmdList.ONAUTO("lock")
+            assert.are.equal("lock", got)
         end)
     end)
 end)
