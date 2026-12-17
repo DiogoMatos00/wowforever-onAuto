@@ -1,3 +1,5 @@
+local wow = require("spec.support.wow")
+
 -- Local stand-ins for the game API. Core.lua only needs these at load time.
 local function loadCore()
     local events, scripts = {}, {}
@@ -12,21 +14,9 @@ local function loadCore()
 
     local ns = {}
     for _, file in ipairs({ "Locale.lua", "Defaults.lua", "Core.lua" }) do
-        local chunk = assert(loadfile(file))
-        chunk("OnAuto", ns)
+        wow.loadAddonFile(file, ns)
     end
     return ns, frame, events, scripts
-end
-
--- Counts memory growth over n calls with the collector stopped.
-local function allocatedBytes(fn, n)
-    collectgarbage("collect")
-    collectgarbage("stop")
-    local before = collectgarbage("count")
-    for _ = 1, n do fn() end
-    local after = collectgarbage("count")
-    collectgarbage("restart")
-    return (after - before) * 1024
 end
 
 describe("Core", function()
@@ -74,8 +64,7 @@ describe("Core", function()
 
         it("allocates nothing when the value is unchanged", function()
             ns.SetState("follow", "Thrall")
-            local bytes = allocatedBytes(function() ns.SetState("follow", "Thrall") end, 1000)
-            assert.are.equal(0, bytes)
+            wow.assertNoAllocations(function() ns.SetState("follow", "Thrall") end, 1000)
         end)
     end)
 
