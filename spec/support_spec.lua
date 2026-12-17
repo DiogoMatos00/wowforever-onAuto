@@ -1,0 +1,42 @@
+local wow = require("spec.support.wow")
+
+describe("loadAddonFile", function()
+    it("passes the addon name and the shared table, like the game", function()
+        local ns = wow.loadAddonFile("spec/fixtures/sample_addon.lua", {})
+        assert.equals("OnAuto", ns.name)
+        assert.equals(5, ns.Add(2, 3))
+    end)
+
+    it("creates the shared table when none is given", function()
+        local ns = wow.loadAddonFile("spec/fixtures/sample_addon.lua")
+        assert.is_function(ns.Add)
+    end)
+
+    it("raises an error for a missing file", function()
+        assert.has_error(function() wow.loadAddonFile("spec/fixtures/missing.lua") end)
+    end)
+end)
+
+describe("stubs", function()
+    it("provide the basics and report no secret values", function()
+        assert.is_function(CreateFrame)
+        assert.is_function(C_Timer.After)
+        assert.is_function(hooksecurefunc)
+        assert.is_false(issecretvalue(1))
+    end)
+end)
+
+describe("assertNoAllocations", function()
+    it("fails for a function that creates a table each call", function()
+        assert.has_error(function()
+            wow.assertNoAllocations(function() return { 1, 2, 3 } end, 100)
+        end)
+    end)
+
+    it("passes for a function that only does arithmetic", function()
+        local x = 0
+        assert.has_no.errors(function()
+            wow.assertNoAllocations(function() x = x + 1 end, 100)
+        end)
+    end)
+end)
