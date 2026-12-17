@@ -2,7 +2,7 @@
 ## Title: OnAuto
 ## Notes: Shows when auto-run, follow or walk mode is on.
 ## Author: Diogo Matos
-## Version: 1.0.0
+## Version: 1.0.1
 ## IconTexture: Interface\AddOns\OnAuto\Media\Logo
 ## X-License: MIT
 ## SavedVariables: OnAuto_DB
