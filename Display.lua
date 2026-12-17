@@ -15,7 +15,6 @@ ns.DEFAULT_POSITION = { "TOPRIGHT", "TOPRIGHT", -40, -210 }
 
 local SLOT_SIZE = 32
 local SLOT_STEP = 36 -- slot size plus a 4 px gap
-local BADGE_SIZE = 14
 local PLACEHOLDER_ALPHA = 0.35
 local MIN_SCALE, MAX_SCALE = 0.5, 3
 
@@ -37,10 +36,9 @@ ns.EscapeText = escape
 
 -- Fills `out` with the visible slots in display order and returns it.
 --   out.count: number of visible slots (0, 1 or 2)
---   out[i]: { slot, icon, badge, label, tooltip, name }, reused between calls.
+--   out[i]: { slot, icon, label, tooltip, name }, reused between calls.
 --     slot:    "autopilot" or "walk"
 --     icon:    "follow", "run" or "walk" (a key of ns.ICONS)
---     badge:   true when the run badge shows on the follow icon
 --     label:   leader name to draw under the icon, or false
 --     tooltip: "autorun", "follow" or "walk"
 --     name:    leader name for the tooltip, or false
@@ -49,8 +47,8 @@ ns.EscapeText = escape
 function ns.ComputeSlots(state, db, out)
     local first, second = out[1], out[2]
     if not first then
-        first = { slot = false, icon = false, badge = false, label = false, tooltip = false, name = false }
-        second = { slot = false, icon = false, badge = false, label = false, tooltip = false, name = false }
+        first = { slot = false, icon = false, label = false, tooltip = false, name = false }
+        second = { slot = false, icon = false, label = false, tooltip = false, name = false }
         out[1], out[2] = first, second
     end
 
@@ -59,18 +57,18 @@ function ns.ComputeSlots(state, db, out)
     local leader = state.follow
     local follow = type(leader) == "string" and db.showFollow == true
 
+    -- Following and auto-run do not overlap in game (starting one stops the
+    -- other); if both are ever set, the follow icon wins.
     if follow or autorun then
         count = 1
         first.slot = "autopilot"
         if follow then
             first.icon = "follow"
-            first.badge = autorun
             first.label = db.showLeaderName == true and leader or false
             first.tooltip = "follow"
             first.name = leader
         else
             first.icon = "run"
-            first.badge = false
             first.label = false
             first.tooltip = "autorun"
             first.name = false
@@ -82,7 +80,6 @@ function ns.ComputeSlots(state, db, out)
         local e = count == 1 and first or second
         e.slot = "walk"
         e.icon = "walk"
-        e.badge = false
         e.label = false
         e.tooltip = "walk"
         e.name = false
@@ -112,8 +109,8 @@ local editMode = false -- true while Edit Mode is open: acts as unlocked
 
 -- Fixed entries for the faint icons shown while unlocked.
 local PLACEHOLDERS = {
-    autopilot = { icon = "follow", badge = false, label = false, tooltip = "placeholder_autopilot", name = false },
-    walk = { icon = "walk", badge = false, label = false, tooltip = "placeholder_walk", name = false },
+    autopilot = { icon = "follow", label = false, tooltip = "placeholder_autopilot", name = false },
+    walk = { icon = "walk", label = false, tooltip = "placeholder_walk", name = false },
 }
 
 local function isValidPosition(p)
@@ -207,15 +204,6 @@ local function paint(f, entry, ordinal, state)
         f.icon:SetTexture(ns.ICONS[icon])
         f.iconKey = icon
     end
-    local badge = entry.badge
-    if f.badgeOn ~= badge then
-        if badge then
-            f.badge:Show()
-        else
-            f.badge:Hide()
-        end
-        f.badgeOn = badge
-    end
     local label = entry.label
     if f.labelRaw ~= label then
         if label then
@@ -227,7 +215,7 @@ local function paint(f, entry, ordinal, state)
         f.labelRaw = label
     end
     -- The tooltip reads these when the player hovers.
-    f.tip, f.tipName, f.tipBadge = entry.tooltip, entry.name, entry.badge
+    f.tip, f.tipName = entry.tooltip, entry.name
     if f.state ~= state then
         f.state = state
         f:SetAlpha(state == "active" and 1 or PLACEHOLDER_ALPHA)
@@ -311,9 +299,6 @@ function showTooltip(f)
     GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
     if kind == "follow" then
         GameTooltip:SetText(L["TIP_FOLLOW"]:format(escape(f.tipName)))
-        if f.tipBadge then
-            GameTooltip:AddLine(L["TIP_AUTORUN"], 1, 1, 1)
-        end
     elseif kind == "autorun" then
         GameTooltip:SetText(L["TIP_AUTORUN"])
     elseif kind == "walk" then
@@ -347,21 +332,13 @@ local function createSlot(slotName, order)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     f.icon = icon
 
-    local badge = f:CreateTexture(nil, "OVERLAY")
-    badge:SetSize(BADGE_SIZE, BADGE_SIZE)
-    badge:SetPoint("BOTTOMRIGHT", 2, -2)
-    badge:SetTexture(ns.ICONS.run)
-    badge:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    badge:Hide()
-    f.badge = badge
-
     -- Unverified on Forever: the font object name "GameFontNormalSmall".
     local label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("TOP", f, "BOTTOM", 0, -2)
     label:Hide()
     f.label = label
 
-    f.iconKey, f.badgeOn, f.labelRaw, f.x, f.state = nil, false, false, nil, nil
+    f.iconKey, f.labelRaw, f.x, f.state = nil, false, nil, nil
 
     f:SetScript("OnEnter", showTooltip)
     f:SetScript("OnLeave", function(self)
