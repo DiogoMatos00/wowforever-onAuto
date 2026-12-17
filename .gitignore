@@ -1,0 +1,10 @@
+.env
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+# Packaging output
+.release/
+*.zip
