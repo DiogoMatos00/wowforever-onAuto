@@ -165,7 +165,10 @@ end)
 -- Post-hooks only. hooksecurefunc never replaces the Blizzard function.
 local hooked = { "ToggleAutoRun", "StartAutoRun", "StopAutoRun", "ToggleRun" }
 for _, fname in ipairs(hooked) do
-    if _G[fname] then
+    if not hooksecurefunc then
+        missing("hooksecurefunc")
+        break
+    elseif _G[fname] then
         hooksecurefunc(fname, function()
             line("hook " .. fname .. "()")
         end)
@@ -205,6 +208,12 @@ end
 -- Load messages. Interface is the 4th return of GetBuildInfo (documented in
 -- BuildDocumentation.lua of the Forever source).
 out("OnAutoProbe loaded")
+-- Helpers used inside other lines; report once at load if any is absent.
+for _, name in ipairs({ "issecretvalue", "canaccessvalue", "GetTime", "date" }) do
+    if not _G[name] then
+        missing(name)
+    end
+end
 if GetBuildInfo then
     out("Interface: " .. tostring((select(4, GetBuildInfo()))))
 else
