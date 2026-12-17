@@ -17,6 +17,7 @@ read_globals = {
     "CreateSettingsButtonInitializer", "EventRegistry", "issecretvalue", "canaccessvalue",
     "GetBuildInfo", "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage",
     "ToggleAutoRun", "StartAutoRun", "StopAutoRun", "ToggleRun",
+    "MoveForwardStart", "MoveBackwardStart", "StrafeLeftStart", "StrafeRightStart", "JumpOrAscendStart",
     "UnitIsDeadOrGhost", "UnitOnTaxi",
     "print", "date", "time", "GetTime", "strtrim", "strsplit", "format", "wipe",
     "tinsert", "tremove", "MinimalSliderWithSteppersMixin",
