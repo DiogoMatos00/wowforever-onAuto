@@ -29,6 +29,20 @@ describe("assertNoAllocations, subtle cases", function()
         assert.is_false(fails(function() return f(3, 4) end))
     end)
 
+    it("passes for a value created once during the warm-up (interned string)", function()
+        assert.is_false(fails(function() return "a" .. "b" end))
+    end)
+
+    it("passes the error from fn on and restarts the collector", function()
+        local err = { code = 7 }
+        local ok, got = pcall(wow.assertNoAllocations, function() error(err) end, 5)
+        assert.is_false(ok)
+        assert.equals(err, got)
+        local before = collectgarbage("count")
+        for _ = 1, 200000 do local _ = { 1, 2, 3 } end
+        assert.is_true(collectgarbage("count") - before < 4000)
+    end)
+
     it("restarts the collector after a failure", function()
         fails(function() return {} end)
         local before = collectgarbage("count")
