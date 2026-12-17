@@ -29,6 +29,8 @@ local function load(opts)
         originals[name] = function() end
         _G[name] = originals[name]
     end
+    _G.IsPlayerMoving = function() return true end
+    _G.issecretvalue = function() return false end
     local ns = {}
     for _, file in ipairs({ "Locale.lua", "Defaults.lua", "Core.lua" }) do
         wow.loadAddonFile(file, ns)
@@ -51,6 +53,10 @@ local function readSource()
 end
 
 describe("AutoRun contract (#6)", function()
+    local savedMoving, savedSecret
+    before_each(function() savedMoving, savedSecret = _G.IsPlayerMoving, _G.issecretvalue end)
+    after_each(function() _G.IsPlayerMoving, _G.issecretvalue = savedMoving, savedSecret end)
+
     it("installs nothing before login", function()
         load({ noLogin = true })
         assert.are.equal(0, hookCalls)
@@ -87,20 +93,41 @@ describe("AutoRun contract (#6)", function()
         end
     end)
 
-    it("hook bodies read no globals", function()
+    it("hook bodies read no globals, except IsPlayerMoving in the toggle hook", function()
         local ns = load()
+        _G.IsPlayerMoving, _G.issecretvalue = nil, nil
         local seen = {}
         setmetatable(_G, { __index = function(_, k) seen[#seen + 1] = tostring(k) end })
         local ok, err = pcall(function()
-            hooked.ToggleAutoRun()
             hooked.MoveForwardStart()
             hooked.StrafeLeftStart()
+            hooked.StartAutoRun()
             frame.onEvent(frame, "PLAYER_DEAD")
         end)
         setmetatable(_G, nil)
         assert.is_true(ok, err)
         assert.are.same({}, seen)
         assert.is_false(ns.state.autorun)
+
+        seen = {}
+        setmetatable(_G, { __index = function(_, k) seen[#seen + 1] = tostring(k) end })
+        ok, err = pcall(function() hooked.ToggleAutoRun() end)
+        setmetatable(_G, nil)
+        assert.is_true(ok, err)
+        assert.are.same({ "IsPlayerMoving" }, seen)
+        assert.is_false(ns.state.autorun)
+    end)
+
+    it("the toggle hook reads only IsPlayerMoving and issecretvalue", function()
+        local ns = load()
+        local seen = {}
+        setmetatable(_G, { __index = function(_, k) seen[#seen + 1] = tostring(k) end })
+        _G.IsPlayerMoving = function() seen[#seen + 1] = "IsPlayerMoving()" return true end
+        local ok, err = pcall(function() hooked.ToggleAutoRun() end)
+        setmetatable(_G, nil)
+        assert.is_true(ok, err)
+        assert.are.same({ "IsPlayerMoving()" }, seen) -- issecretvalue exists, so no lookup miss
+        assert.is_true(ns.state.autorun)
     end)
 
     it("allocates nothing across real state changes through Core.SetState", function()

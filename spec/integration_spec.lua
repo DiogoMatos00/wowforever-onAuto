@@ -463,6 +463,7 @@ describe("integration: the whole addon", function()
 
         it("auto-run toggle: icon hides, the key hooks go inert, on again starts from unknown", function()
             local a = slotFrames()
+            moving = true
             _G.ToggleAutoRun()
             assert.are.equal(ns.ICONS.run, look(a).texture)
             toggle("OnAuto_showAutorun", false)
@@ -475,6 +476,50 @@ describe("integration: the whole addon", function()
             assert.is_nil(look(a))
             _G.ToggleAutoRun()
             assert.are.equal(ns.ICONS.run, look(a).texture)
+        end)
+
+        it("auto-run key twice, client order: started, hook, stopped, hook (#20)", function()
+            local a = slotFrames()
+            moving = true
+            fire("PLAYER_STARTED_MOVING")
+            _G.ToggleAutoRun()
+            assert.are.equal(ns.ICONS.run, look(a).texture)
+            -- second press: the client stops the character first, then the hook runs
+            moving = false
+            fire("PLAYER_STOPPED_MOVING")
+            _G.ToggleAutoRun()
+            assert.is_nil(look(a))
+            assert.is_false(ns.state.autorun)
+        end)
+
+        it("auto-run key twice, hook before the stop event (#20)", function()
+            local a = slotFrames()
+            moving = true
+            _G.ToggleAutoRun()
+            assert.are.equal(ns.ICONS.run, look(a).texture)
+            -- the hook runs while the client still reports movement
+            _G.ToggleAutoRun()
+            assert.is_nil(look(a))
+            moving = false
+            fire("PLAYER_STOPPED_MOVING")
+            assert.is_nil(look(a))
+            assert.is_false(ns.state.autorun)
+        end)
+
+        it("auto-run key while not moving leaves the icon off (#20)", function()
+            local a = slotFrames()
+            moving = false
+            _G.ToggleAutoRun()
+            assert.is_nil(look(a))
+            assert.is_false(ns.state.autorun)
+        end)
+
+        it("auto-run key with a secret movement value leaves the icon off (#20)", function()
+            local a = slotFrames()
+            moving, secret = true, true
+            _G.ToggleAutoRun()
+            assert.is_nil(look(a))
+            assert.is_false(ns.state.autorun)
         end)
 
         it("walk toggle: icon and ticker go, and come back at once if still moving", function()
