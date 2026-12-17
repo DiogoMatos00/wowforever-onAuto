@@ -1,7 +1,5 @@
 local addonName, ns = ...
 
-local L = ns.L
-
 -- Current indicator state. nil means unknown.
 --   autorun: boolean or nil
 --   follow:  leader name (string) or nil
@@ -48,7 +46,6 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 end)
 
 SLASH_ONAUTO1 = "/onauto"
-SlashCmdList.ONAUTO = function()
-    -- Replaced by the options panel in a later issue.
-    print(L["OPTIONS_COMING_SOON"])
+SlashCmdList.ONAUTO = function(msg)
+    ns.HandleSlash(msg)
 end

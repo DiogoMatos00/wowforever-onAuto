@@ -19,7 +19,7 @@ read_globals = {
     "ToggleAutoRun", "StartAutoRun", "StopAutoRun", "ToggleRun",
     "UnitIsDeadOrGhost", "UnitOnTaxi",
     "print", "date", "time", "GetTime", "strtrim", "strsplit", "format", "wipe",
-    "tinsert", "tremove",
+    "tinsert", "tremove", "MinimalSliderWithSteppersMixin",
 }
 
 -- The probe tool registers its own slash command.
@@ -32,6 +32,7 @@ files["spec/"] = {
     std = "+busted",
     globals = {
         "CreateFrame", "C_Timer", "hooksecurefunc", "print", "issecretvalue",
-        "InCombatLockdown", "UIParent", "GameTooltip",
+        "InCombatLockdown", "UIParent", "GameTooltip", "Settings",
+        "CreateSettingsButtonInitializer", "MinimalSliderWithSteppersMixin",
     },
 }
