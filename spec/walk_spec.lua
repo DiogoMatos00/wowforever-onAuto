@@ -386,4 +386,161 @@ describe("Walk", function()
             wow.assertNoAllocations(ns.Walk.Check, 200)
         end)
     end)
+
+    describe("verification: boundaries, secrets and lifecycle edges", function()
+        local function sentinel()
+            local boom = function() error("secret value was used") end
+            return setmetatable({}, {
+                __lt = boom, __le = boom, __eq = boom, __add = boom, __sub = boom,
+                __mul = boom, __div = boom, __unm = boom, __concat = boom,
+                __call = boom, __index = boom,
+            })
+        end
+
+        it("classifies the exact ratio boundaries with the reference computed the same way", function()
+            for _, ref in ipairs({ 7, 14, 4.7, 20, 2.5, 100 }) do
+                assert.is_true(ns.Walk.Classify(ref * ns.Walk.WALK_RATIO, ref))
+                assert.is_false(ns.Walk.Classify(ref * ns.Walk.RUN_RATIO, ref))
+            end
+        end)
+
+        it("treats just outside the boundaries as unknown", function()
+            assert.is_nil(ns.Walk.Classify(7 * 0.45 + 1e-6, 7))
+            assert.is_nil(ns.Walk.Classify(7 * 0.85 - 1e-6, 7))
+        end)
+
+        it("skips a secret reference when swimming, even if the run speed is readable", function()
+            local s = sentinel()
+            env.secret[s] = true
+            env.swimming = true
+            env.speeds = { 4.7, 7, 14, s }
+            ns.state.walk = true
+            assert.has_no.errors(ns.Walk.Check)
+            assert.is_true(ns.state.walk)
+        end)
+
+        it("skips a secret flight speed while flying", function()
+            local s = sentinel()
+            env.secret[s] = true
+            env.flying = true
+            env.speeds = { 14, 7, s, 4.7 }
+            assert.has_no.errors(ns.Walk.Check)
+            assert.is_nil(ns.state.walk)
+        end)
+
+        it("skips when canaccessvalue refuses only the reference", function()
+            local s = sentinel()
+            _G.canaccessvalue = function(v) return v ~= s end
+            env.speeds = { 3, s, 14, 4.7 }
+            assert.has_no.errors(ns.Walk.Check)
+            assert.is_nil(ns.state.walk)
+        end)
+
+        it("skips when both values are secret", function()
+            local a, b = sentinel(), sentinel()
+            env.secret[a], env.secret[b] = true, true
+            env.speeds = { a, b, b, b }
+            assert.has_no.errors(ns.Walk.Check)
+            assert.is_nil(ns.state.walk)
+        end)
+
+        it("does not read the speeds in combat", function()
+            local reads = 0
+            _G.GetUnitSpeed = function() reads = reads + 1 return 3, 7, 14, 4.7 end
+            env.combat = true
+            ns.Walk.Check()
+            assert.are.equal(0, reads)
+        end)
+
+        it("a ticker tick in combat changes nothing", function()
+            ns.Walk:SetEnabled(true)
+            env.speeds = { 3, 7, 14, 4.7 }
+            fire("PLAYER_STARTED_MOVING")
+            env.combat = true
+            env.speeds = { 7, 7, 14, 4.7 }
+            env.tickers[1].fn()
+            assert.is_true(ns.state.walk)
+        end)
+
+        it("the ticker runs the one shared check function, not a per-tick closure", function()
+            ns.Walk:SetEnabled(true)
+            fire("PLAYER_STARTED_MOVING")
+            assert.are.equal(ns.Walk.Check, env.tickers[1].fn)
+        end)
+
+        it("does not start a second ticker when combat ends while one runs", function()
+            ns.Walk:SetEnabled(true)
+            env.moving = true
+            fire("PLAYER_STARTED_MOVING")
+            fire("PLAYER_REGEN_ENABLED")
+            assert.are.equal(1, live())
+            assert.are.equal(1, #env.tickers)
+        end)
+
+        it("stopping without a ticker is harmless", function()
+            ns.Walk:SetEnabled(true)
+            assert.has_no.errors(function() fire("PLAYER_STOPPED_MOVING") end)
+            assert.has_no.errors(function() fire("PLAYER_REGEN_DISABLED") end)
+        end)
+
+        it("enabling twice registers once and starts one ticker", function()
+            env.moving = true
+            ns.Walk:SetEnabled(true)
+            ns.Walk:SetEnabled(true)
+            assert.are.equal(1, #env.tickers)
+        end)
+
+        it("turning off in combat still clears everything", function()
+            ns.Walk:SetEnabled(true)
+            fire("PLAYER_STARTED_MOVING")
+            ns.state.walk = true
+            env.combat = true
+            ns.Walk:SetEnabled(false)
+            assert.are.equal(0, live())
+            assert.is_nil(ns.state.walk)
+            assert.is_nil(next(env.events))
+        end)
+
+        it("can be turned on again after off and starts a fresh ticker", function()
+            ns.Walk:SetEnabled(true)
+            fire("PLAYER_STARTED_MOVING")
+            ns.Walk:SetEnabled(false)
+            ns.Walk:SetEnabled(true)
+            fire("PLAYER_STARTED_MOVING")
+            assert.are.equal(1, live())
+            assert.are.equal(2, #env.tickers)
+        end)
+
+        it("an event arriving after turn-off does not restart anything", function()
+            ns.Walk:SetEnabled(true)
+            ns.Walk:SetEnabled(false)
+            ns.state.walk = nil
+            fire("PLAYER_STOPPED_MOVING")
+            assert.are.equal(0, live())
+        end)
+
+        it("the hook does nothing after being turned off and works again once on", function()
+            ns.OnLogin[1]()
+            ns.state.walk = true
+            ns.Walk:SetEnabled(false)
+            ns.state.walk = false
+            env.hooked()
+            assert.is_false(ns.state.walk)
+            ns.Walk:SetEnabled(true)
+            env.hooked()
+            assert.is_true(ns.state.walk)
+        end)
+
+        it("allocates nothing per tick when a value is secret", function()
+            local s = sentinel()
+            env.secret[s] = true
+            env.speeds = { s, 7, 14, 4.7 }
+            wow.assertNoAllocations(ns.Walk.Check, 200)
+        end)
+
+        it("allocates nothing per tick in combat", function()
+            env.combat = true
+            wow.assertNoAllocations(ns.Walk.Check, 200)
+        end)
+    end)
 end)
