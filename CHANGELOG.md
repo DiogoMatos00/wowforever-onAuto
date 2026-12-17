@@ -4,10 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.1.0] - Unreleased
 
 ### Added
 
+- MIT license. (#23)
+- Player-only packaging: `scripts/package.sh` builds the release zip with only the files the .toc lists and the license, and `.pkgmeta` holds the same rules for the BigWigs packager. (#23)
 - Addon skeleton for WoW Forever (interface 16001): `.toc`, event handling and a strings table. (#2)
 - Account-wide saved settings (`OnAuto_DB`) with defaults merged on each load and a schema version. (#2)
 - `/onauto` command. (#2)

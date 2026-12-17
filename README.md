@@ -6,7 +6,7 @@ Made for World of Warcraft: Forever (interface 16001, patch 1.60.1). It is meant
 
 ## Status
 
-Version 1 is feature-complete: the follow, auto-run and walk icons, the options panel, the `/onauto` commands and Edit Mode support are all built. It still needs testing in the game, because several game events and values it relies on are not confirmed on the Forever client yet (see Known limits). Report anything that fails to show or to clear.
+Version 1 is feature-complete and has been tested in game on the Forever client (interface 16001): the follow, auto-run and walk icons, the options panel, the `/onauto` commands and Edit Mode support all work. Walking reads 2.5 against a run speed of 7, and run speed stays 7 in walk mode. No "Interface action failed" message appears. Some cases are still untested (see Known limits). Report anything that fails to show or to clear.
 
 ## The icons
 
@@ -19,7 +19,7 @@ Only active icons are shown, and they close up: the first visible icon always si
 
 Hover an icon for a tooltip ("Auto-run is on", "Following <name>" or "Walk mode is on"). The icons are silent: no sound, no flashing.
 
-The icon pictures are built-in game textures that are still to be confirmed on the Forever client, so they may change.
+The icon pictures are built-in game textures. They display correctly on the Forever client, but they may change in a later version.
 
 ## What each icon shows
 
@@ -57,13 +57,14 @@ Walk icon:
 
 All icons:
 
-- The game events, key bindings, speed ratios and Edit Mode notifications OnAuto relies on have not been confirmed on the Forever client in game yet. If the Edit Mode notifications are not available, Edit Mode has no effect and `/onauto unlock` still works.
+- Not tested yet: gamepad bindings, and speed values in combat, in dungeons and in battlegrounds. If the Edit Mode notifications are not available, Edit Mode has no effect and `/onauto unlock` still works.
 
 ## Install
 
-1. Copy the `OnAuto` folder to `World of Warcraft\_forever_\Interface\AddOns\OnAuto\`.
-2. The folder must be named `OnAuto`, to match `OnAuto.toc`.
-3. Start the game, or type `/reload` if it is already running.
+1. Download the release zip (`OnAuto-<version>.zip`).
+2. Extract it into `World of Warcraft\_forever_\Interface\AddOns\` so you get `AddOns\OnAuto\OnAuto.toc`.
+3. The folder must be named `OnAuto`, to match `OnAuto.toc`.
+4. Start the game, or type `/reload` if it is already running.
 
 ## Options
 
@@ -113,7 +114,7 @@ All of these can be changed in the options panel. `scale` and `alpha` are kept w
 
 ## Performance
 
-OnAuto is designed to be cheap: no per-frame updates, no timers while idle, and nothing is created when nothing changed. The target is under 100 KB of memory and near-zero CPU.
+OnAuto is designed to be cheap: no per-frame updates, no timers while idle, and nothing is created when nothing changed. Measured in game: about 86 KB of memory and 0 ms average CPU.
 
 ## Privacy
 
@@ -123,6 +124,10 @@ Settings are stored locally in your WoW account folder. OnAuto uses no libraries
 
 Contributor notes are in `CONTRIBUTING.md`.
 
+### Building the zip
+
+`scripts/package.sh` builds `.release/OnAuto-<version>.zip` with only the files listed in `OnAuto.toc` and `LICENSE`. The `.pkgmeta` file holds the same rules for the BigWigs packager.
+
 ## License
 
-To be decided.
+MIT. See `LICENSE`.
