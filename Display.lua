@@ -107,6 +107,7 @@ local appliedLocked = true -- the lock state the frames show right now
 local pendingLayout, pendingPosition, pendingLock = false, false, false
 local watching = false -- true while the combat events are registered
 local dragging = false
+local showTooltip -- defined below; refresh() re-draws an open tooltip
 
 -- Fixed entries for the faint icons shown while unlocked.
 local PLACEHOLDERS = {
@@ -156,12 +157,18 @@ end
 local function applyLayout()
     local db = ns.db
     local scale = db.scale
+    if type(scale) ~= "number" or scale ~= scale then
+        scale = 1 -- hand-edited or corrupted value
+    end
     if scale < MIN_SCALE then
         scale = MIN_SCALE
     elseif scale > MAX_SCALE then
         scale = MAX_SCALE
     end
     local alpha = db.alpha
+    if type(alpha) ~= "number" or alpha ~= alpha then
+        alpha = 1 -- hand-edited or corrupted value
+    end
     if alpha < 0 then
         alpha = 0
     elseif alpha > 1 then
@@ -259,11 +266,31 @@ local function refresh()
             end
         end
     end
+    -- Keep an open tooltip in step with the slot under the cursor.
+    local owner = GameTooltip and GameTooltip:GetOwner()
+    if owner and (owner == slotList[1] or owner == slotList[2]) then
+        if owner.tip then
+            showTooltip(owner)
+        else
+            GameTooltip:Hide()
+        end
+    end
+end
+
+local function stopDrag()
+    if dragging then
+        dragging = false
+        anchor:StopMovingOrSizing()
+        savePosition()
+    end
 end
 
 local function applyLock()
     pendingLock = false
     appliedLocked = ns.db.locked
+    if appliedLocked then
+        stopDrag() -- locking mid-drag ends the drag and keeps the spot
+    end
     for j = 1, 2 do
         -- Locked: clicks pass through to the world, hover still shows the tooltip.
         -- Unverified on Forever: SetMouseClickEnabled(false) together with
@@ -275,15 +302,7 @@ local function applyLock()
     updateEvents()
 end
 
-local function stopDrag()
-    if dragging then
-        dragging = false
-        anchor:StopMovingOrSizing()
-        savePosition()
-    end
-end
-
-local function showTooltip(f)
+function showTooltip(f)
     local kind = f.tip
     if not kind then
         return
