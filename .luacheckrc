@@ -35,5 +35,6 @@ files["spec/"] = {
         "CreateFrame", "C_Timer", "hooksecurefunc", "print", "issecretvalue",
         "InCombatLockdown", "UIParent", "GameTooltip", "Settings",
         "CreateSettingsButtonInitializer", "MinimalSliderWithSteppersMixin",
+        "GetUnitSpeed", "IsSwimming", "IsFlying", "IsPlayerMoving", "canaccessvalue", "ToggleRun",
     },
 }

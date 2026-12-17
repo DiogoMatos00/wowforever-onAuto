@@ -12,3 +12,4 @@ Display.lua
 Options.lua
 Follow.lua
 AutoRun.lua
+Walk.lua
