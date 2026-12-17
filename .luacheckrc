@@ -32,5 +32,6 @@ files["spec/"] = {
     std = "+busted",
     globals = {
         "CreateFrame", "C_Timer", "hooksecurefunc", "print", "issecretvalue",
+        "InCombatLockdown", "UIParent", "GameTooltip",
     },
 }
