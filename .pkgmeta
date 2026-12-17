@@ -8,3 +8,4 @@ ignore:
   - .luacheckrc
   - .busted
   - .github
+  - art
