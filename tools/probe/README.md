@@ -19,7 +19,7 @@ Events and hook calls print on their own with a timestamp.
 Run `/console taintLog 1`, play in combat (action bars, spellbook, talents), then look in `Logs\taint.log` for lines that name OnAutoProbe.
 
 ## Results
-Fill in `RESULTS.md` as you go, then send it back.
+Fill in `RESULTS.md` as you go.
 
 ## Remove
 Delete the `OnAutoProbe` folder from `AddOns` when done.
