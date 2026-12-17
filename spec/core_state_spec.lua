@@ -165,7 +165,7 @@ describe("Core", function()
             for line in toc:gmatch("[^\r\n]+") do
                 if not line:find("^#") then files[#files + 1] = line end
             end
-            assert.are.same({ "Locale.lua", "Defaults.lua", "Core.lua", "Display.lua", "Options.lua", "Follow.lua", "AutoRun.lua", "Walk.lua" }, files)
+            assert.are.same({ "Locale.lua", "Defaults.lua", "Core.lua", "Display.lua", "Options.lua", "Follow.lua", "AutoRun.lua", "Walk.lua", "EditMode.lua" }, files)
         end)
     end)
 

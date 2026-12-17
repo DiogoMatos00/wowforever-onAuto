@@ -28,3 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Walk mode indicator: the walk icon shows in the second slot while walk mode is on. It is inferred by comparing current speed with full run, swim or flight speed (walking at 45% or less, running at 85% or more, in between keeps the last state). (#7)
 - Walk checks run once when you start moving and then twice a second while moving, out of combat only; nothing runs while standing still or in combat. The Run/Walk key flips a known state at once, and hidden speed values keep the last state. (#7)
 - Turning "Show walk mode indicator" off stops the walk check. After login or `/reload` the icon stays hidden until the first check. Strong slows (55% or more) can read as walking. (#7)
+- Edit Mode support: while the game's Edit Mode is open, the icons act as unlocked (placeholders, dragging, right-click) without changing the saved lock setting. Closing Edit Mode ends any drag, saves the position and restores the saved lock. (#8)
+- If combat starts while Edit Mode is open, the change applies when combat ends. If the Edit Mode notifications are not available, nothing changes and `/onauto unlock` still works. (#8)
+- `/onauto lock` while Edit Mode is open saves the setting, but the icons stay movable until Edit Mode closes. (#8)
+- Integration tests covering the addon as a whole. (#8)
