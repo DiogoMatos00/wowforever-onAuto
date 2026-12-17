@@ -566,4 +566,100 @@ describe("Display", function()
             assert.is_false(ns.state.walk)
         end)
     end)
+    describe("performance and persistence", function()
+        it("starts no timers while idle, refreshing or handling combat events", function()
+            local started = 0
+            local saved = _G.C_Timer
+            _G.C_Timer = {
+                After = function() started = started + 1 end,
+                NewTimer = function() started = started + 1 end,
+                NewTicker = function() started = started + 1 end,
+            }
+            login()
+            ns.Display:SetLocked(false)
+            ns.SetState("walk", true)
+            ns.SetState("follow", "Thrall")
+            anchorFrame().scripts.OnEvent(anchorFrame(), "PLAYER_REGEN_DISABLED")
+            anchorFrame().scripts.OnEvent(anchorFrame(), "PLAYER_REGEN_ENABLED")
+            ns.Display:SetLocked(true)
+            _G.C_Timer = saved
+            assert.are.equal(0, started)
+        end)
+
+        it("registers the combat events once, however often the lock is applied", function()
+            login()
+            ns.Display:SetLocked(false)
+            local registered = events
+            ns.Display:SetLocked(false)
+            ns.Display:ApplyLayout()
+            ns.SetState("walk", true)
+            assert.are.equal(registered, events)
+        end)
+
+        it("changes no frame and allocates nothing on an unchanged refresh while unlocked", function()
+            login()
+            ns.Display:SetLocked(false)
+            ns.state.follow, ns.state.autorun = "Thrall", true
+            ns.Display:Refresh()
+            local before = calls
+            ns.Display:Refresh()
+            assert.are.equal(before, calls)
+            wow.assertNoAllocations(function() ns.Display:Refresh() end, 200)
+        end)
+
+        it("queues alpha with scale and leaves it untouched until combat ends", function()
+            login()
+            combat = true
+            ns.db.alpha = 0.4
+            ns.Display:ApplyLayout()
+            assert.are.equal(1, anchorFrame().alpha)
+            combat = false
+            anchorFrame().scripts.OnEvent(anchorFrame(), "PLAYER_REGEN_ENABLED")
+            assert.are.equal(0.4, anchorFrame().alpha)
+        end)
+
+        it("does not redraw frames with a combat event when nothing is queued", function()
+            login()
+            ns.Display:SetLocked(false)
+            local before = calls
+            anchorFrame().scripts.OnEvent(anchorFrame(), "PLAYER_REGEN_DISABLED")
+            assert.are.equal(before, calls)
+        end)
+
+        it("restores a dragged position after a reload", function()
+            login()
+            ns.Display:SetLocked(false)
+            local f = slot("autopilot")
+            f.scripts.OnDragStart(f)
+            f.scripts.OnDragStop(f)
+            local saved, scale, alpha = ns.db.position, 1.7, 0.6
+            ns.db.scale, ns.db.alpha = scale, alpha
+            frames = {}
+            ns = loadDisplay()
+            ns.db = newDb(ns, { position = saved, scale = scale, alpha = alpha })
+            ns.state = {}
+            login()
+            assert.are.same({ "CENTER", UIParent, "CENTER", 10, -20 }, anchorFrame().point)
+            assert.are.equal(scale, anchorFrame().scale)
+            assert.are.equal(alpha, anchorFrame().alpha)
+        end)
+
+        it("escapes the leader name in the tooltip", function()
+            login()
+            ns.SetState("follow", "A|cffff0000B")
+            slot("autopilot").scripts.OnEnter(slot("autopilot"))
+            assert.are.equal("Following A||cffff0000B", tooltip.lines[1])
+        end)
+
+        it("keeps a queued lock change applied by the latest value", function()
+            login()
+            combat = true
+            ns.Display:SetLocked(false)
+            ns.Display:SetLocked(true)
+            combat = false
+            anchorFrame().scripts.OnEvent(anchorFrame(), "PLAYER_REGEN_ENABLED")
+            assert.is_false(slot("walk").mouse.click)
+            assert.is_nil(anchorFrame().events.PLAYER_REGEN_ENABLED)
+        end)
+    end)
 end)
