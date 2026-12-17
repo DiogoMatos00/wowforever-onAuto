@@ -20,3 +20,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Options panel: an "OnAuto" category in the game's Settings with checkboxes for the auto-run, follow, leader name and walk indicators and for locking the position, sliders for scale (0.5 to 2.0) and opacity (0.2 to 1.0), and a Reset position button. (#4)
 - `/onauto` opens the options panel; `/onauto lock`, `unlock` and `reset` change the position settings. In combat the confirmation says the change applies when combat ends. (#4)
 - Right-clicking an unlocked icon opens the options panel. (#4)
+- Follow indicator: the follow icon and the leader's name show while you follow a player, and turning "Show follow indicator" off stops it at once. (#5)
+- The follow icon clears when follow ends, on loading screens, on death and on loss of control. A hidden leader name is ignored. After login or `/reload` it shows nothing until the next follow starts. (#5)
